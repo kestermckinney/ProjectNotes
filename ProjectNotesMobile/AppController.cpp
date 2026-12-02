@@ -25,6 +25,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QNetworkInformation>
 #include <QStyleHints>
 #include <QHash>
 #include <QJsonArray>
@@ -289,6 +290,18 @@ void AppController::configureSyncApi()
                 this,      &AppController::onSyncProgress);
         connect(m_syncApi, &SqliteSyncPro::syncStatusUpdated,
                 this,      &AppController::onSyncStatusUpdated);
+
+        connect(qGuiApp, &QGuiApplication::applicationStateChanged, m_syncApi,
+                [api = m_syncApi](Qt::ApplicationState state) {
+                    if (state == Qt::ApplicationActive) api->retryNow();
+                });
+        QNetworkInformation::loadDefaultBackend();
+        if (auto *network = QNetworkInformation::instance()) {
+            connect(network, &QNetworkInformation::reachabilityChanged, m_syncApi,
+                    [api = m_syncApi](QNetworkInformation::Reachability state) {
+                        if (state == QNetworkInformation::Reachability::Online) api->retryNow();
+                    });
+        }
 
         m_syncApiThread->start();
     }

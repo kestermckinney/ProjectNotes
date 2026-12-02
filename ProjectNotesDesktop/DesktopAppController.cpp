@@ -110,6 +110,7 @@ using PN::Comm::reviewPresetRule;
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QGuiApplication>
+#include <QNetworkInformation>
 #include <QKeySequence>
 #include <QPointer>
 #include <QScreen>
@@ -5225,6 +5226,18 @@ void DesktopAppController::configureSyncApi()
         connect(m_syncApi, &SqliteSyncPro::syncCompleted,     this, &DesktopAppController::onSyncComplete);
         connect(m_syncApi, &SqliteSyncPro::syncProgress,      this, &DesktopAppController::onSyncProgress);
         connect(m_syncApi, &SqliteSyncPro::syncStatusUpdated, this, &DesktopAppController::onSyncStatusUpdated);
+
+        connect(qGuiApp, &QGuiApplication::applicationStateChanged, m_syncApi,
+                [api = m_syncApi](Qt::ApplicationState state) {
+                    if (state == Qt::ApplicationActive) api->retryNow();
+                });
+        QNetworkInformation::loadDefaultBackend();
+        if (auto *network = QNetworkInformation::instance()) {
+            connect(network, &QNetworkInformation::reachabilityChanged, m_syncApi,
+                    [api = m_syncApi](QNetworkInformation::Reachability state) {
+                        if (state == QNetworkInformation::Reachability::Online) api->retryNow();
+                    });
+        }
 
         m_syncApiThread->start();
     }
