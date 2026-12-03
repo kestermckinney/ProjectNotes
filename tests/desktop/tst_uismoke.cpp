@@ -1059,6 +1059,96 @@ private slots:
         }
     }
 
+    // A date typed into a DateField only reaches the page when the box finishes
+    // editing. Clicking Back (a TapHandler) never moves focus, so the value must
+    // still be committed when the page is left with the cursor in the box.
+    void test_02_datesSaveOnBackWithoutLeavingField()
+    {
+        auto* window = qobject_cast<QQuickWindow*>(root);
+        QVERIFY(window);
+        window->show();
+        const QString pid = projectWithNote();
+        QVERIFY2(!pid.isEmpty(), "no seeded project to open");
+
+        auto* stack = findVisualChild(window->contentItem(), "contentStack");
+        QVERIFY(stack);
+        // Search only the page on top: a page just popped can still be alive
+        // and would match the same field name first.
+        auto currentField = [stack](const QString& inputName) -> QQuickItem* {
+            QTest::qWaitFor([stack] { return !stack->property("busy").toBool(); }, 2000);
+            auto* page = qvariant_cast<QQuickItem*>(stack->property("currentItem"));
+            return findVisualChild(page, inputName);
+        };
+        auto typeInto = [window, currentField](const QString& inputName, const QString& value) {
+            auto* input = currentField(inputName);
+            if (!input) return false;
+            input->forceActiveFocus();
+            QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+            QTest::keyClick(window, Qt::Key_Delete);
+            for (QChar ch : value)
+                QTest::keyClick(window, ch.toLatin1());
+            return input->hasActiveFocus();
+        };
+
+        clearWarnings();
+        // Project: Status Date and Invoice Date.
+        nav("selectSection", "projects");
+        nav("openProject", pid);
+        const QVariantMap projectBefore = c->getProjectData(c->projectRowForId(pid));
+        QVERIFY(typeInto("Status DateInput", "02/14/2027"));
+        nav("goBack");
+        QCOMPARE(c->getProjectData(c->projectRowForId(pid)).value("last_status_date").toString(),
+                 QStringLiteral("02/14/2027"));
+        nav("openProject", pid);
+        QVERIFY(typeInto("Invoice DateInput", "03/15/2027"));
+        nav("selectSection", "contacts");   // leaving through the sidebar
+        QCOMPARE(c->getProjectData(c->projectRowForId(pid)).value("last_invoice_date").toString(),
+                 QStringLiteral("03/15/2027"));
+
+        // Note: Date.
+        nav("selectSection", "projects");
+        nav("openProject", pid);
+        c->setProjectFilter(pid);
+        const QString noteId = c->projectNoteIdAtRow(0);
+        QVERIFY(!noteId.isEmpty());
+        const QString noteDateBefore = c->getProjectNoteData(0).value("note_date").toString();
+        nav("openNote", 0, noteId, pid);
+        QVERIFY(typeInto("DateInput", "04/16/2027"));
+        nav("goBack");
+        c->setProjectFilter(pid);
+        QCOMPARE(c->getProjectNoteData(0).value("note_date").toString(), QStringLiteral("04/16/2027"));
+        nav("goBack");
+
+        // Tracker item: Date Due.
+        nav("selectSection", "items");
+        c->refreshAllItems();
+        const QString itemId = c->allItemIdAtRow(0);
+        QVERIFY(!itemId.isEmpty());
+        nav("openItem", itemId);
+        const QString dueBefore = c->getTrackerItemDetailData(0).value("date_due").toString();
+        QVERIFY(typeInto("Date DueInput", "05/17/2027"));
+        nav("goBack");
+        nav("openItem", itemId);
+        QCOMPARE(c->getTrackerItemDetailData(0).value("date_due").toString(), QStringLiteral("05/17/2027"));
+        auto* due = currentField("Date DueInput");
+        QVERIFY(due);
+        QCOMPARE(due->property("text").toString(), QStringLiteral("05/17/2027"));
+
+        // Put the seeded values back for the tests that follow.
+        QVERIFY(typeInto("Date DueInput", dueBefore));
+        nav("goBack");
+        nav("selectSection", "projects");
+        nav("openProject", pid);
+        QVERIFY(typeInto("Status DateInput", projectBefore.value("last_status_date").toString()));
+        QVERIFY(typeInto("Invoice DateInput", projectBefore.value("last_invoice_date").toString()));
+        c->setProjectFilter(pid);
+        nav("openNote", 0, noteId, pid);
+        QVERIFY(typeInto("DateInput", noteDateBefore));
+        nav("goBack");
+        nav("goBack");
+        assertClean("dates committed by Back");
+    }
+
     void test_02a_projectSearchClearButtons()
     {
         const QString pid = projectWithNote();
@@ -1069,6 +1159,11 @@ private slots:
         auto* window = qobject_cast<QQuickWindow*>(root);
         QVERIFY(window);
         window->show();
+        // Opening from the projects list animates the push; wait it out so the
+        // page's controls are in place before they are clicked.
+        auto* stack = findVisualChild(window->contentItem(), "contentStack");
+        QVERIFY(stack);
+        QTRY_VERIFY(!stack->property("busy").toBool());
         auto* tabs = findVisualChild(window->contentItem(), "projectDetailTabs");
         QVERIFY(tabs);
         const QStringList sections = {"statusreport", "trackeritems", "team", "locations", "notes"};

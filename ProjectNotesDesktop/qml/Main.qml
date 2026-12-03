@@ -206,9 +206,25 @@ ApplicationWindow {
     }
 
     // ── Navigation ────────────────────────────────────────────────────────────
+    // Take keyboard focus off whatever editor has it, so a value still being
+    // typed is committed. Date boxes, combos, the financial fields and the
+    // editors inside list rows and cards only write on editingFinished or on
+    // focus loss, and the Back arrow, the sidebar and the breadcrumb are
+    // TapHandlers that never move focus themselves.
+    function _commitActiveEditor() {
+        var editor = root.activeFocusItem
+        if (!editor) return
+        contentStack.forceActiveFocus(Qt.OtherFocusReason)
+        // forceActiveFocus on a focus scope hands focus back to the item that
+        // last had it inside the scope, which can be the editor itself.
+        if (root.activeFocusItem === editor)
+            editor.focus = false
+    }
+
     function _saveCurrent(preserveFailedNewRecord) {
         var it = contentStack.currentItem
         if (!it) return true
+        _commitActiveEditor()
         var saved = true
         if (typeof it._saveNow === "function") {
             var result = it._saveNow()
@@ -228,9 +244,8 @@ ApplicationWindow {
 
     function _prepareToClose(preserveFailedNewRecord) {
         // A native close button does not necessarily move focus before
-        // ApplicationWindow.closing fires. Force it away from the active field
-        // so TextField/TextArea delegates can commit their editingFinished data.
-        contentStack.forceActiveFocus(Qt.OtherFocusReason)
+        // ApplicationWindow.closing fires; _saveCurrent() moves it off the
+        // active field so its editingFinished data is committed.
         return _saveCurrent(preserveFailedNewRecord)
     }
 
