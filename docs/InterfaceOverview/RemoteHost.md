@@ -120,6 +120,10 @@ Each sync cycle:
 
 No manual action is needed for routine sync — it runs continuously in the background.
 
+When nothing has changed, sync checks less often: every 30 seconds at first, then every minute, every 2 minutes, and at most every 5 minutes. Any change brings it back to the shorter interval.
+
+Sync pauses when you step away. After 10 minutes with no typing, clicking, scrolling or mouse movement in Project Notes, it stops contacting Project Notes Pro, even if the window is still in front. The moment you use the app again, or switch back to it, sync resumes and catches up. Anything you changed before stepping away that hadn't synced yet goes up then.
+
 ## Conflict Handling
 
 When the same record is modified on two devices before either has synced, Project Notes uses last-write-wins based on modification timestamps. To minimize conflicts, sync frequently and avoid extended offline periods.

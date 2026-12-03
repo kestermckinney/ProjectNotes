@@ -48,6 +48,7 @@ qt_add_executable(tst_qmldesktop
     ${DESKTOP_DIR}/LogViewerController.cpp  ${DESKTOP_DIR}/LogViewerController.h
     ${DESKTOP_DIR}/HelpController.cpp       ${DESKTOP_DIR}/HelpController.h
     ${DESKTOP_DIR}/SpellCheck.cpp           ${DESKTOP_DIR}/SpellCheck.h
+    ${DESKTOP_DIR}/SyncIdleMonitor.cpp      ${DESKTOP_DIR}/SyncIdleMonitor.h
     ${DESKTOP_DIR}/PluginUiController.cpp   ${DESKTOP_DIR}/PluginUiController.h
     ${DESKTOP_DIR}/DesktopPluginServices.cpp ${DESKTOP_DIR}/DesktopPluginServices.h
     ${DESKTOP_DIR}/DesktopAppControllerPlugins.cpp
@@ -164,6 +165,16 @@ target_include_directories(tst_updatemanager PRIVATE ${ROOT_DIR})
 target_link_libraries(tst_updatemanager PRIVATE Qt6::Widgets Qt6::Network Qt6::Test)
 add_test(NAME updatemanager COMMAND tst_updatemanager)
 set_tests_properties(updatemanager PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# The idle monitor that pauses cloud sync while the user is away.
+add_executable(tst_syncidlemonitor
+    tst_syncidlemonitor.cpp
+    ${DESKTOP_DIR}/SyncIdleMonitor.cpp ${DESKTOP_DIR}/SyncIdleMonitor.h
+)
+target_include_directories(tst_syncidlemonitor PRIVATE ${DESKTOP_DIR})
+target_link_libraries(tst_syncidlemonitor PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+add_test(NAME syncidlemonitor COMMAND tst_syncidlemonitor)
+set_tests_properties(syncidlemonitor PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # Fast, headless coverage for the native reconciliation path. This exercises a
 # dedicated SQLite connection, the shared lock, active-project filtering,

@@ -50,6 +50,7 @@ qt_add_executable(ProjectNotes
     LogViewerController.cpp  LogViewerController.h
     HelpController.cpp       HelpController.h
     SpellCheck.cpp           SpellCheck.h
+    SyncIdleMonitor.cpp      SyncIdleMonitor.h
     # JavaScript (QJSEngine) plugins: QML bridge and application services.
     PluginUiController.cpp   PluginUiController.h
     DesktopPluginServices.cpp DesktopPluginServices.h

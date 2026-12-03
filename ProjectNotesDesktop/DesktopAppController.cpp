@@ -11,6 +11,7 @@
 #include "sortfilterproxymodel.h"
 #include "FolderManager.h"
 #include "SecurityScopedBookmarks.h"
+#include "SyncIdleMonitor.h"
 #include "projectsmodel.h"
 #include "projectnotesmodel.h"
 #include "meetingattendeesmodel.h"
@@ -366,6 +367,8 @@ DesktopAppController::~DesktopAppController()
     delete m_fileFinder;
     m_fileFinder = nullptr;
 
+    delete m_syncIdleMonitor;   // configureSyncApi() makes a new one with the next engine
+    m_syncIdleMonitor = nullptr;
     if (m_syncApi && m_syncApiThread) {
         // Shut the engine down on its own thread, then stop the thread.
         SqliteSyncPro* api = m_syncApi;
@@ -5238,6 +5241,13 @@ void DesktopAppController::configureSyncApi()
                         if (state == QNetworkInformation::Reachability::Online) api->retryNow();
                     });
         }
+
+        // Stop polling Supabase while the user is away, even with the window in
+        // front; the next keystroke, click or activation resumes sync at once.
+        m_syncIdleMonitor = new SyncIdleMonitor(this);
+        connect(m_syncIdleMonitor, &SyncIdleMonitor::idleChanged, m_syncApi,
+                [api = m_syncApi](bool idle) { api->setSyncPaused(idle); });
+        m_syncIdleMonitor->start(qGuiApp);
 
         m_syncApiThread->start();
     }

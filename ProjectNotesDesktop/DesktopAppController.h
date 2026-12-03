@@ -38,6 +38,7 @@ class UpdateManager;
 class ProjectsModel;
 class SortFilterProxyModel;
 class SqliteSyncPro;
+class SyncIdleMonitor;
 struct SyncResult;
 class DesktopPluginServices;
 namespace PN::Plugins { class PluginRegistry; struct PluginManifest; struct PluginError; }
@@ -1183,6 +1184,7 @@ private:
     // Sync engine (lives on m_syncApiThread; created lazily by configureSyncApi).
     QThread*       m_syncApiThread = nullptr;
     SqliteSyncPro* m_syncApi       = nullptr;
+    SyncIdleMonitor* m_syncIdleMonitor = nullptr;   // pauses sync while the user is away
     qreal          m_syncProgress  = -1.0;   // -1 = hidden/idle; else 0..1 (bar fill)
     // True from when a sync becomes active until the database reports 100% synced
     // (or the network drops). Drives bar visibility so it stays up and climbs to
