@@ -34,8 +34,9 @@ static bool writable(IDispatch*folder){
 // Outlook keeps its own contact caches (Recipient Cache, GAL Contacts and
 // others) as hidden folders. They hold partial copies of real contacts, so
 // reading them would let a copy without phone numbers overwrite the full one.
+// Outlook.com accounts also keep blocked senders as contacts in "blocklist".
 static bool systemFolder(IDispatch*folder){
-    static const QStringList names{"Recipient Cache","GAL Contacts","Organizational Contacts","PeopleCentricConversation Buddies","PersonMetadata","ExternalContacts"};
+    static const QStringList names{"Recipient Cache","GAL Contacts","Organizational Contacts","PeopleCentricConversation Buddies","PersonMetadata","ExternalContacts","blocklist"};
     static const QRegularExpression guid("^\\{[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\\}$");
     const auto name=string(folder,L"Name");
     if(names.contains(name,Qt::CaseInsensitive)||guid.match(name).hasMatch())return true;
