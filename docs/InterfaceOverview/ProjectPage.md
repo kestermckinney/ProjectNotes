@@ -20,20 +20,32 @@ The Project Page provides a place to keep key project information where you can 
 
 All of the fields below sit above the tabs and are editable inline — changes save automatically as you move to the next field. Leaving the page saves the field you are typing in too, so you can type a date and click the Back arrow straight away.
 
-| **Column** | **Description** |
+| **Field** | **Description** |
 | :--- | :--- |
-| Number | The project number is often a unique identifier used across multiple systems. Plugins often use this number to find and relate project information in other systems. |
-| Project Name | The project name should remain consistent across multiple systems. It should be a concise description of the project. |
-| Company | The company the project work applies. |
-| Primary Contact | The primary contact at the company. |
+| Project Number | The project number is often a unique identifier used across multiple systems. Plugins often use this number to find and relate project information in other systems. A new project is offered the next free number. |
+| Project Name | The project name should remain consistent across multiple systems. It should be a concise description of the project. A new project is created once it has a name. |
+| Status | The status of the project: **Active** or **Closed**. |
+| Company | The company the project work is for. |
+| Primary Contact | The primary contact at the company. The list holds the project's team members. |
 | Status Date | The last time the status report was run. |
 | Invoice Date | The last date an invoice was sent. |
+| Invoicing Period | The planned invoicing period for the project: **Monthly**, **Milestone**, or **Complete**. |
+| Status Report Period | The planned status report period for the project: **None**, **Weekly**, **Bi-Weekly**, or **Monthly**. Once a project is complete and not closed, the None status will turn off indicators in the [Project List Page](<ProjectListPage.md>). |
+
+The financial fields below show only when **Show Internal / Budget Items** is on. Enter the first five; the rest are calculated from them and update as soon as you leave a field.
+
+| **Field** | **Description** |
+| :--- | :--- |
 | Budget | The overall budgeted cost of the project. |
-| Actual | The actual cost of the project. |
+| Actual (ACWP) | The actual cost of the work performed so far. |
+| BCWP | The budgeted cost of work performed: the earned value of the work completed so far. |
+| BCWS | The budgeted cost of work scheduled: the planned value of the work that should be done by now. |
 | BAC | The budget at completion. The planned cost for all project work. |
-| Project Status | The status of the project: **Active** or **Closed**. |
-| Invoicing Period | The planned invoicing period for a project: Monthly or Milestone |
-| Status Report Period | The planned status report period for a project: **None**, **Weekly**, **Bi-Weekly**, or **Monthly**. Once a project is complete and not closed, the None status will turn off indicators in the [Project List Page](<ProjectListPage.md>). |
+| EAC | Calculated. The estimate at completion: what the whole project is expected to cost, based on cost and schedule performance so far. |
+| CV | Calculated. The cost variance as a percentage: how far the actual cost is above (positive) or below (negative) the earned value. |
+| SV | Calculated. The schedule variance as a percentage: how far the earned value is ahead of (positive) or behind (negative) the planned value. |
+| CPI | Calculated. The cost performance index: BCWP divided by Actual. Below 1 means the work is costing more than planned. |
+| % Complete | Calculated. BCWP as a percentage of BAC. |
 
 
 ## Status Report Items
