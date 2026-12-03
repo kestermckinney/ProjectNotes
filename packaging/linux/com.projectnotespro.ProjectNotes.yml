@@ -51,8 +51,7 @@ modules:
       # fetched from the public remote. The pinned commit MUST be pushed to
       # origin or flatpak-builder cannot fetch it.
       #
-      # NOTE: the release workflows (.github/workflows/flatpak-release.yml and
-      # .gitlab-ci.yml)
+      # NOTE: the release workflow (.github/workflows/flatpak-release.yml)
       # overwrites the projectnotes `commit:` below with the tag's own SHA at
       # build time, so a tagged release always builds its own commit.
       # build-flatpak.sh does the same for local runs (newest v* tag by default;

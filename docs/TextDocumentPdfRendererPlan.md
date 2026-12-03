@@ -105,7 +105,7 @@ Once the new renderer ships as the default:
 - Delete `packaging/verify_native_webengine_package.cmake` and its calls in both `CMakeLists.txt` files.
 - Windows: remove the WebEngine DLLs, `QtWebEngineProcess.exe`, resources, and locales from `setupscript.nsi`, keeping the uninstall `Delete` lines for one release so upgrades clean up. Stop passing WebEngine to `windeployqt`.
 - macOS: remove the `QtWebEngineProcess.app` entitlement handling in `build_installer.sh`.
-- Flatpak: drop `base: io.qt.qtwebengine.BaseApp`, the `QTWEBENGINE*` environment variables, `python-pyqt6-webengine.yaml`, and `build-flatpak.sh verify-webengine`, plus the BaseApp install in `build-flatpak.sh` and `packaging/gitlab/build-release.sh`.
+- Flatpak: drop `base: io.qt.qtwebengine.BaseApp`, the `QTWEBENGINE*` environment variables, `python-pyqt6-webengine.yaml`, and `build-flatpak.sh verify-webengine`, plus the BaseApp install in `build-flatpak.sh`.
 - Docs: update `NativeEmailCodeArchitecture.md`, `NativeEmailImplementationPlan.md`, and `CLAUDE.md`.
 
 **PyQt6 WebEngine.** Dropping the Flatpak BaseApp also drops the PyQt6-WebEngine bindings, and the Windows and macOS Python bundles should stop shipping them in the same release. No bundled plugin imports them, but a user's own Python plugin might. List that in the release notes. The `AA_ShareOpenGLContexts` attribute in `main.cpp` exists only for those bindings and goes with them.

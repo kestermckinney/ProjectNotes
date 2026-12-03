@@ -33,7 +33,7 @@ The Store build is an MSIX package of the same executable and files the GitHub i
 packaging\windows\store\build_store.ps1 -Local
 ```
 
-This writes a package ending in `-local-test.msix`, signs it with a throwaway certificate and prints the two commands that trust it and install the package. It cannot be uploaded to the Store. Remove an installed copy of the GitLab build first: both use the `Project Notes.exe` name and the same data folder logic, and the packaged app keeps its own copy of writes under `%LOCALAPPDATA%\Packages\`.
+This writes a package ending in `-local-test.msix`, signs it with a throwaway certificate and prints the two commands that trust it and install the package. It cannot be uploaded to the Store. Remove an installed copy of the direct-download build first: both use the `Project Notes.exe` name and the same data folder logic, and the packaged app keeps its own copy of writes under `%LOCALAPPDATA%\Packages\`.
 
 ## Things to know for review
 

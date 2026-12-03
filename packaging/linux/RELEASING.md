@@ -6,20 +6,12 @@ the `gh-pages` branch of `kestermckinney/projectnotes-flatpak` (served at
 `https://kestermckinney.github.io/projectnotes-flatpak/`), and attaches
 `ProjectNotes.flatpak` and `projectnotes.flatpakrepo` to the GitHub release.
 
-GitLab stays public during the move. Builds 6.4.0 through 6.5.1 check only
-GitLab for updates, so 6.5.2 is released on both hosts; after that, release on
-GitHub only. The GitLab pipeline (`.gitlab-ci.yml`, `packaging/gitlab/`) still
-builds the GitLab-signed repository at
-`https://kestermckinney.gitlab.io/ProjectNotes/flatpak/`. Its descriptor and
-public key are `packaging/gitlab/projectnotes.flatpakrepo` and
-`packaging/gitlab/projectnotes.gpg`. Remove that pipeline when GitLab is retired.
-
-## GitLab is not kept in sync
+The project moved from GitLab with 6.5.2, the last release published there.
+This repository no longer has a GitLab remote or pipeline.
 
 Pushes go to GitHub only; `origin` in this repository and in `../SqliteSyncPro`
-points there. Both pipelines clone ProjectNotes and SqliteSyncPro from GitHub at
-pinned commits, so push before tagging. For the 6.5.2 GitLab release, push just
-that tag once (`git push gitlab v6.5.2`); its pipeline then builds from GitHub.
+points there. The pipeline clones ProjectNotes and SqliteSyncPro from GitHub at
+pinned commits, so push before tagging.
 
 ## One-time setup on GitHub
 
@@ -58,13 +50,7 @@ workflow checks that the tag matches the version in `CMakeLists.txt`.
    `ProjectNotes-X.Y.Z-macOS.zip`, then publish the draft. The desktop updater
    ignores drafts, so nobody is offered the release until then.
 
-For 6.5.2, also push the tag to GitLab and run its pipeline: `prepare-release` creates an upcoming
-release, then attach the Windows and macOS installers there and run the manual
-`publish-release` job.
-
-The updater reads the latest GitHub release (`assets`, `browser_download_url`)
-and the latest GitLab release (`assets.links`), and offers whichever has the
-higher version, GitHub on a tie. An older release left on either host is ignored.
+The updater reads the latest GitHub release (`assets`, `browser_download_url`).
 
 ## Local signed build
 
@@ -87,7 +73,7 @@ default) is where dependencies come from. Signed bundles also embed the public k
 | Repository | Primary fingerprint |
 | --- | --- |
 | GitHub, `kestermckinney.github.io/projectnotes-flatpak` | `FEC8AE6825C826AFD564C424BA3027E5F2617C22` |
-| GitLab, `kestermckinney.gitlab.io/ProjectNotes/flatpak` | `E0C07E21F0E41F83CBDCCB04F82B4E4D2183B011` |
+| GitLab (retired), `kestermckinney.gitlab.io/ProjectNotes/flatpak` | `E0C07E21F0E41F83CBDCCB04F82B4E4D2183B011` |
 
 Users move an installation from GitLab to GitHub with the steps in
 `docs/Introduction/InstallLinux.md`. Keep the app ID and the `master` branch so

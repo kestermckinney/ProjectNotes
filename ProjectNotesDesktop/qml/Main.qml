@@ -1325,8 +1325,8 @@ ApplicationWindow {
         }
     }
 
-    // Linux: a newer release was published on GitHub. Flatpak installs that
-    // still follow the GitLab remote never see it, so ask the user to move
+    // Linux: a newer release was published on GitHub. Flatpak installs added
+    // from the old GitLab repository never see it, so ask the user to move
     // the remote and link to the instructions on the project site.
     Dialog {
         id: linuxRepoDialog

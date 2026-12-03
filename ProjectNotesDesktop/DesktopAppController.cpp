@@ -4760,8 +4760,9 @@ void DesktopAppController::ensureUpdater()
     connect(m_updater, &UpdateManager::checkFailed, this, [this](const QString& err) {
         if (!m_silentCheck) emit updateCheckFailed(err);
     });
-    // Shown even for the silent startup check: without it a Linux user left on
-    // the GitLab remote would never learn that releases moved to GitHub. The
+    // Shown even for the silent startup check: without it a Linux user whose remote
+    // still points at the old GitLab repository would never learn that
+    // releases moved to GitHub. The
     // sandbox cannot see which remote Flatpak uses, so a user who already
     // switched would be told again on every launch until they update. The
     // startup check therefore tells them once per version; a manual check
