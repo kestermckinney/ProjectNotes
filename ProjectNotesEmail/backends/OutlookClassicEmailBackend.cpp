@@ -4,6 +4,8 @@
 #include <QCoreApplication>
 #include <QPointer>
 #include <QRegularExpression>
+#include <QSet>
+#include <QStringList>
 #include <QDir>
 #include <QFileInfo>
 #include <thread>
@@ -94,28 +96,99 @@ bool getText(IDispatch *target, const wchar_t *name, QString *value)
     return ok;
 }
 
+const auto kDotAll = QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption;
+
+// The style blocks ahead of a document's <body>, concatenated.
+QString headStyles(const QString &html, qsizetype bodyStart)
+{
+    static const QRegularExpression stylePattern(QStringLiteral("<style[^>]*>.*?</style>"), kDotAll);
+    QString styles;
+    for (auto it = stylePattern.globalMatch(html.left(bodyStart)); it.hasNext();)
+        styles += it.next().captured(0);
+    return styles;
+}
+
+// Lower-cased class names that the selectors in some style blocks name.
+QSet<QString> selectorClasses(QString styles)
+{
+    static const QRegularExpression declarations(QStringLiteral("\\{[^{}]*\\}"));
+    static const QRegularExpression comments(QStringLiteral("/\\*.*?\\*/"), kDotAll);
+    static const QRegularExpression className(QStringLiteral("\\.([A-Za-z_][\\w-]*)"));
+    styles.remove(comments);
+    // Drop declaration blocks, innermost first, so only selector text remains.
+    for (qsizetype before = -1; before != styles.size();) {
+        before = styles.size();
+        styles.replace(declarations, QStringLiteral(" "));
+    }
+    QSet<QString> names;
+    for (auto it = className.globalMatch(styles); it.hasNext();)
+        names.insert(it.next().captured(1).toLower());
+    return names;
+}
+
+// Renames the report's classes that the message's own styles also define, in
+// both the report's style blocks and its content. Without this, a Word-saved
+// report's p.MsoNormal rule (8pt after, 107% line height) wins over Outlook's
+// and spreads out the signature's lines.
+void renameSharedClasses(const QSet<QString> &shared, QString *styles, QString *content)
+{
+    if (shared.isEmpty()) return;
+    static const QRegularExpression selector(QStringLiteral("\\.([A-Za-z_][\\w-]*)"));
+    static const QRegularExpression attribute(QStringLiteral("(\\bclass\\s*=\\s*)(\"[^\"]*\"|'[^']*'|[^\\s>]+)"),
+                                              QRegularExpression::CaseInsensitiveOption);
+    const auto renamed = [&shared](const QString &name) {
+        return shared.contains(name.toLower()) ? QStringLiteral("pn") + name : name;
+    };
+
+    QString out;
+    qsizetype last = 0;
+    for (auto it = selector.globalMatch(*styles); it.hasNext();) {
+        const auto match = it.next();
+        out += QStringView(*styles).mid(last, match.capturedStart(1) - last);
+        out += renamed(match.captured(1));
+        last = match.capturedEnd(1);
+    }
+    *styles = out + QStringView(*styles).mid(last);
+
+    out.clear();
+    last = 0;
+    for (auto it = attribute.globalMatch(*content); it.hasNext();) {
+        const auto match = it.next();
+        QString value = match.captured(2);
+        const bool quoted = value.startsWith(u'"') || value.startsWith(u'\'');
+        const QString quote = quoted ? value.left(1) : QString();
+        if (quoted) value = value.mid(1, value.size() - 2);
+        QStringList names = value.split(u' ', Qt::SkipEmptyParts);
+        for (QString &name : names) name = renamed(name);
+        out += QStringView(*content).mid(last, match.capturedStart(2) - last);
+        out += quote + names.join(u' ') + quote;
+        last = match.capturedEnd(2);
+    }
+    *content = out + QStringView(*content).mid(last);
+}
+
 // Puts the requested HTML above the signature Outlook already placed in the
 // message. Style blocks from a full document (a Word-saved report) join the
 // message's head; its body content goes first in the message body.
 QString mergeIntoBody(const QString &existing, const QString &insert)
 {
-    const auto options = QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption;
-    static const QRegularExpression bodyPattern(QStringLiteral("<body[^>]*>(.*)</body>"), options);
-    static const QRegularExpression stylePattern(QStringLiteral("<style[^>]*>.*?</style>"), options);
+    static const QRegularExpression bodyPattern(QStringLiteral("<body[^>]*>(.*)</body>"), kDotAll);
     static const QRegularExpression openBody(QStringLiteral("<body[^>]*>"), QRegularExpression::CaseInsensitiveOption);
+
+    QString merged = existing;
+    const QRegularExpressionMatch target = openBody.match(merged);
+    if (!target.hasMatch()) return insert + existing;
 
     QString content = insert;
     QString styles;
     const QRegularExpressionMatch body = bodyPattern.match(insert);
     if (body.hasMatch()) {
         content = body.captured(1);
-        for (auto it = stylePattern.globalMatch(insert.left(body.capturedStart())); it.hasNext();)
-            styles += it.next().captured(0);
+        styles = headStyles(insert, body.capturedStart());
+        renameSharedClasses(selectorClasses(styles) & selectorClasses(headStyles(existing, target.capturedStart())),
+                            &styles, &content);
     }
 
-    QString merged = existing;
-    const QRegularExpressionMatch target = openBody.match(merged);
-    if (!target.hasMatch()) return insert + existing;
     merged.insert(target.capturedEnd(), content);
     if (!styles.isEmpty()) {
         const qsizetype head = merged.indexOf(QStringLiteral("</head>"), 0, Qt::CaseInsensitive);
