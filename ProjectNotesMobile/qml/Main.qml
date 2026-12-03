@@ -54,6 +54,21 @@ ApplicationWindow {
     readonly property var _textScales: [14/17, 15/17, 16/17, 1.0, 19/17, 21/17, 23/17]
     Binding { target: Theme; property: "textScale"; value: root._textScales[AppController.textSize] || 1.0 }
 
+    // Takes keyboard focus when a page is left, so nothing on the page keeps it.
+    Item { id: focusSink }
+
+    // Move focus off whatever is being edited, so it commits. A searchable
+    // combo turns typed text into a selection only on Return or focus loss,
+    // and the back button never takes focus itself. Only leaving a page does
+    // this: the app going inactive (Control Center, a notification) must not
+    // close the keyboard or pick a match from half-typed text. Focus goes to an item
+    // outside the pages: clearing it on the combo's inner text field would
+    // leave the combo itself focused, and it would not commit.
+    function _commitActiveEditor() {
+        if (root.activeFocusItem)
+            focusSink.forceActiveFocus(Qt.OtherFocusReason)
+    }
+
     // Save current page data before app closes
     function saveCurrentPage() {
         var page = pageStack.currentItem
@@ -136,6 +151,7 @@ ApplicationWindow {
     // user can fix their input — the errorOccurred signal opens the dialog,
     // and the typed values stay visible so it's clear which field is wrong.
     function trySaveAndPop() {
+        _commitActiveEditor()
         var page = pageStack.currentItem
         // Cloud Sync Settings: commit the fields, then check them before the
         // page goes away. It has no record to save, so it never reaches the
