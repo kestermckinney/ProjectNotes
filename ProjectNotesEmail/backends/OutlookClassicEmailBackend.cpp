@@ -3,7 +3,7 @@
 #include "OutlookClassicEmailBackend.h"
 #include <QCoreApplication>
 #include <QPointer>
-#include <QTemporaryFile>
+#include <QRegularExpression>
 #include <QDir>
 #include <QFileInfo>
 #include <thread>
@@ -83,6 +83,47 @@ bool invoke(IDispatch *target, const wchar_t *name, std::vector<VARIANT> args = 
     return SUCCEEDED(hr);
 }
 
+// A string property; false on any failure.
+bool getText(IDispatch *target, const wchar_t *name, QString *value)
+{
+    VARIANT result;
+    VariantInit(&result);
+    const bool ok = SUCCEEDED(call(target, name, DISPATCH_PROPERTYGET, {}, &result)) && result.vt == VT_BSTR;
+    if (ok) *value = QString::fromWCharArray(result.bstrVal, int(SysStringLen(result.bstrVal)));
+    VariantClear(&result);
+    return ok;
+}
+
+// Puts the requested HTML above the signature Outlook already placed in the
+// message. Style blocks from a full document (a Word-saved report) join the
+// message's head; its body content goes first in the message body.
+QString mergeIntoBody(const QString &existing, const QString &insert)
+{
+    const auto options = QRegularExpression::CaseInsensitiveOption | QRegularExpression::DotMatchesEverythingOption;
+    static const QRegularExpression bodyPattern(QStringLiteral("<body[^>]*>(.*)</body>"), options);
+    static const QRegularExpression stylePattern(QStringLiteral("<style[^>]*>.*?</style>"), options);
+    static const QRegularExpression openBody(QStringLiteral("<body[^>]*>"), QRegularExpression::CaseInsensitiveOption);
+
+    QString content = insert;
+    QString styles;
+    const QRegularExpressionMatch body = bodyPattern.match(insert);
+    if (body.hasMatch()) {
+        content = body.captured(1);
+        for (auto it = stylePattern.globalMatch(insert.left(body.capturedStart())); it.hasNext();)
+            styles += it.next().captured(0);
+    }
+
+    QString merged = existing;
+    const QRegularExpressionMatch target = openBody.match(merged);
+    if (!target.hasMatch()) return insert + existing;
+    merged.insert(target.capturedEnd(), content);
+    if (!styles.isEmpty()) {
+        const qsizetype head = merged.indexOf(QStringLiteral("</head>"), 0, Qt::CaseInsensitive);
+        if (head >= 0 && head < target.capturedStart()) merged.insert(head, styles);
+    }
+    return merged;
+}
+
 
 EmailHandoffResult present(const EmailRequest &request)
 {
@@ -128,17 +169,14 @@ EmailHandoffResult present(const EmailRequest &request)
     if (!invoke(mail.Get(), L"Display")) return fail();
     const auto inspector = get(mail.Get(), L"GetInspector");
     if (!request.html.isEmpty()) {
-        QTemporaryFile body(QDir::tempPath() + QStringLiteral("/projectnotes-email-XXXXXX.html"));
-        // The BOM makes Word import non-ASCII names and report text as UTF-8.
-        const QByteArray html = QByteArray::fromHex("efbbbf") + request.html.toUtf8();
-        if (!body.open() || body.write(html) != html.size() || !body.flush()) return fail();
-        body.close();
-        const auto editor = get(inspector.Get(), L"WordEditor");
-        const auto insertion = get(editor.Get(), L"Range", {integer(0), integer(0)});
-        // Import HTML into a zero-length Word range. Never replace HTMLBody or
-        // the document Content: those operations erase the existing signature.
-        if (!insertion || !invoke(insertion.Get(), L"InsertFile", {text(QDir::toNativeSeparators(body.fileName()))}))
-            return fail();
+        // Merge into the HTMLBody Outlook built on Display, which already holds
+        // the signature and its image references; overwriting it with only our
+        // content would drop the signature. Don't use the Word editor's
+        // InsertFile here: Outlook treats it as Attach File and the body
+        // arrives as an .html attachment.
+        QString existing;
+        if (!getText(mail.Get(), L"HTMLBody", &existing)) return fail();
+        if (!put(mail.Get(), L"HTMLBody", text(mergeIntoBody(existing, request.html)))) return fail();
     }
     invoke(inspector.Get(), L"Activate");
     result.certainty = OutcomeCertainty::Certain;
