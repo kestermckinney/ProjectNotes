@@ -17,6 +17,7 @@
 #include <QDomDocument>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QScopedPointer>
 #include <QTemporaryDir>
@@ -97,6 +98,8 @@ QString RecordTreeTest::freshDatabase(const QString &name)
 
 void RecordTreeTest::initTestCase()
 {
+    // The golden XML fixtures use US currency formatting.
+    QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedStates));
     QVERIFY(m_dir.isValid());
     m_emptyDatabase = m_dir.filePath(QStringLiteral("empty.db"));
     QVERIFY(global_DBObjects.createDatabase(m_emptyDatabase));
