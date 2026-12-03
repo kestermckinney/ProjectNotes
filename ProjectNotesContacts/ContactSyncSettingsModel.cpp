@@ -127,8 +127,12 @@ PN::Comm::ICloudCredentials ContactSyncSettingsModel::iCloudCredentials() const 
         credentials.password=CredentialStore::read(m_config.value("credentialService","Project Notes iCloud Contacts").toString(),credentials.account);
     return credentials;
 }
-void ContactSyncSettingsModel::setOption(const QString &key,const QVariant &value){
+void ContactSyncSettingsModel::setOption(const QString &key,const QVariant &rawValue){
     if(!QStringList{"provider","enabled","startup","interval","account","mailAccount","sourceBooks"}.contains(key))return;
+    // QML passes a JavaScript array as a QJSValue. Converting one touches its
+    // engine, which is only safe on the GUI thread, so the worker must receive a
+    // plain QStringList.
+    const QVariant value=key=="sourceBooks"?QVariant(rawValue.toStringList()):rawValue;
     if(key=="provider"&&!QStringList{"outlook","office365","thunderbird","icloud","mac","none"}.contains(value.toString()))return;
     if((key=="provider"||key=="account")&&value!=m_config.value(key)){m_config["sourceBooks"]=QStringList{};m_books.clear();}
     m_config[key]=key=="interval"?QVariant(qBound(1,value.toInt(),1440)):value;m_busy=false;emit changed();

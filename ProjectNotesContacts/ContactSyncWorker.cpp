@@ -342,6 +342,7 @@ bool ContactSyncWorker::apply(Contact c,const QString&key,QString personId,QStri
         addReview(key,c,ContactMatcher::person(c,clientId,people,m_journal["rejected"].toObject()[key].toVariant().toStringList()),ContactMatcher::company(c.company,clients),error);persist();return true;
     }
     links[key]=personId;m_journal["links"]=links;intent.remove(key);m_journal["imports"]=intent;
+    if(!m_linkOwners.contains(personId))m_linkOwners.insert(personId,{key,ownerRank(c)});
     if(review){auto decisions=m_journal["decisions"].toObject();decisions[key]=QJsonObject{{"company",c.company},{"clientId",clientId.isEmpty()?newClientId:clientId},{"externalName",c.name},{"displayName",displayName}};m_journal["decisions"]=decisions;}
     auto pending=m_journal["reviews"].toObject();pending.remove(key);m_journal["reviews"]=pending;
     ++m_imported;
@@ -360,7 +361,34 @@ void ContactSyncWorker::receive(Snapshot snapshot,bool test){
     if(test){persist();complete(QString("Connected. Found %1 address books and %2 contacts.").arg(m_books.size()).arg(m_snapshot.contacts.size()));return;}
     QString error;m_people.clear();m_clients.clear();if(!m_repository.read(m_people,m_clients,error)){complete(error);return;}
     if(!prepareClientReviews()){complete(m_status);return;}
+    assignLinkOwners();
     m_importIndex=0;importNext();
+}
+// The same person often appears in several source folders (Outlook keeps
+// copies in Recipient Cache, a public folder, and so on). If every copy could
+// update the person, a sparse copy would blank the fields a complete copy
+// filled in. Only one source contact owns each person: the copy in the default
+// contact folder, then the copy with the most fields filled in, then the first.
+int ContactSyncWorker::ownerRank(const Contact &c) const {
+    int filled=0;
+    for(const auto &field:QStringList{"email","office_phone","cell_phone","role","company"})
+        if(!c.fields.value(field).toString().trimmed().isEmpty())++filled;
+    return (c.book==m_snapshot.defaultExportBookId?100:0)+filled;
+}
+bool ContactSyncWorker::claimOwner(const QString &person,const QString &key,const Contact &c){
+    const auto owner=m_linkOwners.constFind(person);
+    if(owner!=m_linkOwners.constEnd()&&owner->first!=key&&owner->second>=ownerRank(c))return false;
+    m_linkOwners.insert(person,{key,ownerRank(c)});return true;
+}
+void ContactSyncWorker::assignLinkOwners(){
+    m_linkOwners.clear();
+    const auto links=m_journal["links"].toObject();
+    const auto books=m_config.value("sourceBooks").toStringList();
+    for(const auto &c:m_snapshot.contacts){
+        if(!books.isEmpty()&&!books.contains(c.book))continue;
+        const auto key=sourceKey(m_scope,c);const auto person=links[key].toString();
+        if(!person.isEmpty())claimOwner(person,key,c);
+    }
 }
 void ContactSyncWorker::importNext(){
     QElapsedTimer slice;slice.start();
@@ -381,6 +409,7 @@ void ContactSyncWorker::importNext(){
         if(!linked.isEmpty()){
             bool active=false;for(const auto&p:m_people)if(p.id==linked&&!p.deleted)active=true;
             if(!active)continue;
+            if(m_linkOwners.value(linked,{key,0}).first!=key){++m_unchanged;continue;}
         }
         auto cm=companyMatch(c.company,m_clients);
         auto decision=m_journal["decisions"].toObject()[key].toObject();
@@ -392,6 +421,8 @@ void ContactSyncWorker::importNext(){
         auto pm=linked.isEmpty()?ContactMatcher::person(c,cm.id,m_people,m_journal["rejected"].toObject()[key].toVariant().toStringList()):Match{};
         if(cm.review){prepareClientReviews();complete(m_status);return;}
         if(linked.isEmpty()&&pm.review){addReview(key,c,pm,cm,"Possible duplicate; choose a match before importing.");continue;}
+        // A better copy of this contact already keeps the person up to date.
+        if(linked.isEmpty()&&!pm.id.isEmpty()&&!claimOwner(pm.id,key,c)){++m_unchanged;continue;}
         QString displayName=ContactMatcher::equivalent("name",decision["externalName"].toString(),c.name) && !decision["displayName"].toString().isEmpty()?decision["displayName"].toString():c.name;
         if(!linked.isEmpty()&&!m_journal["reviews"].toObject().contains(key)){
             bool unchanged=false;

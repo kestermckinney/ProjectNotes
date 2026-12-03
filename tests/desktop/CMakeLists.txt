@@ -287,7 +287,7 @@ add_test(NAME httptransport COMMAND tst_httptransport)
 set_tests_properties(httptransport PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 add_executable(tst_contacts tst_contacts.cpp)
-target_link_libraries(tst_contacts PRIVATE Qt6::Core Qt6::Sql Qt6::Test ProjectNotesContacts)
+target_link_libraries(tst_contacts PRIVATE Qt6::Core Qt6::Sql Qt6::Qml Qt6::Test ProjectNotesContacts)
 add_test(NAME contacts COMMAND tst_contacts)
 add_executable(tst_contactproviders tst_contactproviders.cpp)
 target_link_libraries(tst_contactproviders PRIVATE Qt6::Core Qt6::Test ProjectNotesContacts)

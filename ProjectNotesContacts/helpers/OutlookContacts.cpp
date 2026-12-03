@@ -4,6 +4,7 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QFile>
+#include <QRegularExpression>
 #include <windows.h>
 #include <oleauto.h>
 #include <wrl/client.h>
@@ -30,21 +31,58 @@ static bool writable(IDispatch*folder){
         bool allowed=v.vt==VT_I4&&(v.lVal&0x10);VariantClear(&v);return allowed;
     }catch(const QString&){return false;}
 }
-static QJsonObject contact(IDispatch*c,const QString&book){
-    QString name=string(c,L"FullName"),company=string(c,L"CompanyName"),email=string(c,L"Email1Address"),office=string(c,L"BusinessTelephoneNumber"),cell=string(c,L"MobileTelephoneNumber");
-    QJsonArray emails,phones;for(const auto *property:{L"Email1Address",L"Email2Address",L"Email3Address"}){auto s=string(c,property);if(s.contains('@'))emails<<s;}
-    if(!email.contains('@'))email=emails.isEmpty()?QString():emails.first().toString();if(!office.isEmpty())phones<<office;if(!cell.isEmpty())phones<<cell;
-    return {{"id",string(c,L"EntryID")},{"book",book},{"name",name},{"company",company},{"emails",emails},{"phones",phones},
-        {"fields",QJsonObject{{"name",name},{"company",company},{"email",email},{"office_phone",office},{"cell_phone",cell},{"role",string(c,L"JobTitle")}}}};
+// Outlook keeps its own contact caches (Recipient Cache, GAL Contacts and
+// others) as hidden folders. They hold partial copies of real contacts, so
+// reading them would let a copy without phone numbers overwrite the full one.
+static bool systemFolder(IDispatch*folder){
+    static const QStringList names{"Recipient Cache","GAL Contacts","Organizational Contacts","PeopleCentricConversation Buddies","PersonMetadata","ExternalContacts"};
+    static const QRegularExpression guid("^\\{[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\\}$");
+    const auto name=string(folder,L"Name");
+    if(names.contains(name,Qt::CaseInsensitive)||guid.match(name).hasMatch())return true;
+    try {auto accessor=object(folder,L"PropertyAccessor");auto v=call(accessor.Get(),L"GetProperty",DISPATCH_METHOD,{text("http://schemas.microsoft.com/mapi/proptag/0x10F4000B")});
+        bool hidden=v.vt==VT_BOOL&&v.boolVal!=VARIANT_FALSE;VariantClear(&v);return hidden;
+    }catch(const QString&){return false;}
+}
+// A contact added from the company directory stores an Exchange address
+// (/o=ExchangeLabs/...) rather than an SMTP address; look up the SMTP address.
+static QString smtpAddress(IDispatch*session,IDispatch*c,const wchar_t*address,const wchar_t*type,const wchar_t*entryId){
+    const auto value=string(c,address);
+    if(value.contains('@')&&string(c,type).compare("EX",Qt::CaseInsensitive)!=0)return value.trimmed();
+    if(value.trimmed().isEmpty())return {};
+    try {
+        ComPtr<IDispatch> entry;const auto id=string(c,entryId);
+        if(!id.isEmpty())entry=object(session,L"GetAddressEntryFromID",{text(id)});
+        if(!entry){auto recipient=object(session,L"CreateRecipient",{text(value)});auto v=call(recipient.Get(),L"Resolve",DISPATCH_METHOD);VariantClear(&v);entry=object(recipient.Get(),L"AddressEntry");}
+        if(auto user=object(entry.Get(),L"GetExchangeUser")){const auto smtp=string(user.Get(),L"PrimarySmtpAddress");if(smtp.contains('@'))return smtp.trimmed();}
+    }catch(const QString&){}
+    return value.contains('@')?value.trimmed():QString();
+}
+static QJsonObject contact(IDispatch*session,IDispatch*c,const QString&book){
+    QString name=string(c,L"FullName"),company=string(c,L"CompanyName"),office=string(c,L"BusinessTelephoneNumber"),cell=string(c,L"MobileTelephoneNumber");
+    QJsonArray emails,phones;bool unreadable=false;
+    const struct {const wchar_t*address,*type,*entryId;} addresses[]={{L"Email1Address",L"Email1AddressType",L"Email1EntryID"},
+        {L"Email2Address",L"Email2AddressType",L"Email2EntryID"},{L"Email3Address",L"Email3AddressType",L"Email3EntryID"}};
+    for(const auto &address:addresses){
+        const auto s=smtpAddress(session,c,address.address,address.type,address.entryId);
+        if(!s.isEmpty())emails<<s;else if(!string(c,address.address).trimmed().isEmpty())unreadable=true;
+    }
+    const QString email=emails.isEmpty()?QString():emails.first().toString();
+    if(!office.isEmpty())phones<<office;if(!cell.isEmpty())phones<<cell;
+    QJsonObject fields{{"name",name},{"company",company},{"office_phone",office},{"cell_phone",cell},{"role",string(c,L"JobTitle")}};
+    // Leave the email out when Outlook has one we could not read, so sync keeps
+    // the stored address instead of clearing it.
+    if(!email.isEmpty()||!unreadable)fields["email"]=email;
+    return {{"id",string(c,L"EntryID")},{"book",book},{"name",name},{"company",company},{"emails",emails},{"phones",phones},{"fields",fields}};
 }
 static void applyContact(IDispatch *item,const QJsonObject &c){
     auto f=c["fields"].toObject();set(item,L"FullName",c["name"].toString());set(item,L"CompanyName",c["company"].toString());set(item,L"Email1Address",f["email"].toString());
     set(item,L"BusinessTelephoneNumber",f["office_phone"].toString());set(item,L"MobileTelephoneNumber",f["cell_phone"].toString());set(item,L"JobTitle",f["role"].toString());
 }
-static void folders(IDispatch*folder,QJsonArray&books,QJsonArray&contacts){
+static void folders(IDispatch*session,IDispatch*folder,QJsonArray&books,QJsonArray&contacts){
+    if(systemFolder(folder))return;
     if(integer(folder,L"DefaultItemType")==2){QString id=string(folder,L"StoreID")+"\n"+string(folder,L"EntryID");books<<QJsonObject{{"id",id},{"name",string(folder,L"FolderPath")},{"writable",writable(folder)}};
-        auto items=object(folder,L"Items");int count=integer(items.Get(),L"Count");for(int i=1;i<=count;++i){auto item=object(items.Get(),L"Item",{number(i)});if(integer(item.Get(),L"Class")==40)contacts<<contact(item.Get(),id);}}
-    auto children=object(folder,L"Folders");int count=integer(children.Get(),L"Count");for(int i=1;i<=count;++i){auto child=object(children.Get(),L"Item",{number(i)});folders(child.Get(),books,contacts);}
+        auto items=object(folder,L"Items");int count=integer(items.Get(),L"Count");for(int i=1;i<=count;++i){auto item=object(items.Get(),L"Item",{number(i)});if(integer(item.Get(),L"Class")==40)contacts<<contact(session,item.Get(),id);}}
+    auto children=object(folder,L"Folders");int count=integer(children.Get(),L"Count");for(int i=1;i<=count;++i){auto child=object(children.Get(),L"Item",{number(i)});folders(session,child.Get(),books,contacts);}
 }
 int main(int argc,char**argv){QCoreApplication app(argc,argv);QFile input;input.open(stdin,QIODevice::ReadOnly);auto request=QJsonDocument::fromJson(input.readAll()).object();QJsonObject result{{"version",1}};
     HRESULT initialized=CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
@@ -56,7 +94,7 @@ int main(int argc,char**argv){QCoreApplication app(argc,argv);QFile input;input.
         auto session=object(outlook.Get(),L"GetNamespace",{text("MAPI")});QString action=request["action"].toString();
         if(action=="snapshot"){
             QJsonArray books,contacts;auto roots=object(session.Get(),L"Folders");int count=integer(roots.Get(),L"Count");
-            for(int i=1;i<=count;++i){auto root=object(roots.Get(),L"Item",{number(i)});folders(root.Get(),books,contacts);}
+            for(int i=1;i<=count;++i){auto root=object(roots.Get(),L"Item",{number(i)});folders(session.Get(),root.Get(),books,contacts);}
             auto defaultFolder=object(session.Get(),L"GetDefaultFolder",{number(10)});
             result["defaultExportBookId"]=string(defaultFolder.Get(),L"StoreID")+"\n"+string(defaultFolder.Get(),L"EntryID");
             result["account"]=string(session.Get(),L"CurrentProfileName");result["books"]=books;result["contacts"]=contacts;
@@ -66,7 +104,7 @@ int main(int argc,char**argv){QCoreApplication app(argc,argv);QFile input;input.
             auto folder=object(session.Get(),L"GetFolderFromID",{text(ids[1]),text(ids[0])});if(integer(folder.Get(),L"DefaultItemType")!=2)throw QString("Choose a contact folder.");
             if(!writable(folder.Get()))throw QString("The selected Outlook folder does not permit creating contacts.");
             auto items=object(folder.Get(),L"Items");auto item=object(items.Get(),L"Add",{text("IPM.Contact")});auto c=request["contact"].toObject();applyContact(item.Get(),c);
-            auto v=call(item.Get(),L"Save",DISPATCH_METHOD);VariantClear(&v);result["contact"]=contact(item.Get(),request["book"].toString());
+            auto v=call(item.Get(),L"Save",DISPATCH_METHOD);VariantClear(&v);result["contact"]=contact(session.Get(),item.Get(),request["book"].toString());
         }else if(action=="update"){
             auto ids=request["book"].toString().split('\n');if(ids.size()!=2)throw QString("Invalid Outlook contact folder.");
             auto folder=object(session.Get(),L"GetFolderFromID",{text(ids[1]),text(ids[0])});
@@ -74,7 +112,7 @@ int main(int argc,char**argv){QCoreApplication app(argc,argv);QFile input;input.
             auto existing=request["existing"].toObject();auto item=object(session.Get(),L"GetItemFromID",{text(existing["id"].toString()),text(ids[0])});
             if(!item.Get()||integer(item.Get(),L"Class")!=40)throw QString("The selected Outlook contact no longer exists.");
             applyContact(item.Get(),request["contact"].toObject());auto v=call(item.Get(),L"Save",DISPATCH_METHOD);VariantClear(&v);
-            result["contact"]=contact(item.Get(),request["book"].toString());
+            result["contact"]=contact(session.Get(),item.Get(),request["book"].toString());
         }else throw QString("Unsupported Outlook contact operation.");
     }catch(const QString&error){result["error"]=error;}
     if(SUCCEEDED(initialized))CoUninitialize();auto bytes=QJsonDocument(result).toJson(QJsonDocument::Compact);std::fwrite(bytes.constData(),1,size_t(bytes.size()),stdout);return 0;

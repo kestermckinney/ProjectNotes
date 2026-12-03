@@ -2,6 +2,7 @@
 #pragma once
 #include "ContactProvider.h"
 #include "ContactRepository.h"
+#include <QHash>
 #include <QTimer>
 #include "ProjectNotesIntegrations/Office365Service.h"
 namespace PN::Contacts {
@@ -55,6 +56,9 @@ private:
     Match companyMatch(const QString &name,const QList<Client> &clients) const;
     bool prepareClientReviews();
     void importNext();
+    void assignLinkOwners();
+    int ownerRank(const Contact &c) const;
+    bool claimOwner(const QString &person,const QString &key,const Contact &c);
     void finishSync();
     void fullExportNext();
     void prepareFullExport();
@@ -85,5 +89,7 @@ private:
     int m_imported=0,m_exported=0,m_updated=0,m_skipped=0;
     int m_unchanged=0;
     int m_importIndex=0;
+    // Person id -> the one source contact allowed to update it in this run.
+    QHash<QString,QPair<QString,int>> m_linkOwners; // source key, owner rank
 };
 }

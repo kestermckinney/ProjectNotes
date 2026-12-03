@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QThread>
 #include <QTimer>
+#include <QJSEngine>
 #include <algorithm>
 #include <memory>
 #include "databaseobjects.h"
@@ -520,6 +521,41 @@ private slots:
     void sameNameImportLinksWithoutReview(){
         seed();QTemporaryDir state;FakeContacts provider;auto c=incoming();c.emails.clear();c.phones.clear();provider.snapshot.contacts={c};ContactSyncSettingsModel model(&global_DBObjects,nullptr,"ContactTest",state.path());configure(model,provider);model.syncNow();QTRY_VERIFY(!model.busy());
         QCOMPARE(count("people"),1);QVERIFY(model.reviews().isEmpty());
+    }
+    void sourceBooksFromJavaScriptReachWorker(){
+        // The settings pane passes a JavaScript array; the worker thread must
+        // never be handed the QJSValue (it crashed converting it).
+        QTemporaryDir state;FakeContacts provider;auto kept=incoming();auto skipped=incoming("Brian Two","brian@example.test");
+        skipped.id="other";skipped.book="cache";skipped.phones={"+1 212 555 5678"};skipped.fields["office_phone"]="+1 212 555 5678";
+        provider.snapshot.contacts={kept,skipped};
+        ContactSyncSettingsModel model(&global_DBObjects,nullptr,"ContactTest",state.path());configure(model,provider);
+        QJSEngine engine;const auto books=engine.evaluate("['contacts']");QVERIFY(books.isArray());
+        model.setOption("sourceBooks",QVariant::fromValue(books));
+        QCOMPARE(model.configuration().value("sourceBooks").metaType(),QMetaType::fromType<QStringList>());
+        model.syncNow();QTRY_VERIFY(!model.busy());
+        QCOMPARE(model.configuration().value("sourceBooks").toStringList(),QStringList{"contacts"});
+        QCOMPARE(count("people"),1);
+    }
+    void duplicateSourceContactsDoNotBlankFields_data(){
+        QTest::addColumn<bool>("sparseFirst");
+        QTest::newRow("complete copy first")<<false;
+        QTest::newRow("sparse copy first")<<true;
+    }
+    void duplicateSourceContactsDoNotBlankFields(){
+        // Outlook keeps partial copies of contacts (Recipient Cache, public
+        // folders). A copy without phone numbers must not clear the person.
+        QFETCH(bool,sparseFirst);
+        QTemporaryDir state;FakeContacts provider;auto complete=incoming();complete.fields["cell_phone"]="+1 212 555 7777";complete.phones<<"+1 212 555 7777";
+        auto sparse=incoming();sparse.id="cached";sparse.book="cache";sparse.phones.clear();sparse.fields["office_phone"]="";sparse.fields["cell_phone"]="";
+        provider.snapshot.contacts=sparseFirst?QList<Contact>{sparse,complete}:QList<Contact>{complete,sparse};
+        ContactSyncSettingsModel model(&global_DBObjects,nullptr,"ContactTest",state.path());configure(model,provider);
+        provider.snapshot.books<<QVariantMap{{"id","cache"},{"name","Recipient Cache"},{"writable",true}};
+        for(int run=0;run<3;++run){model.syncNow();QTRY_VERIFY(!model.busy());}
+        QCOMPARE(count("people"),1);
+        QSqlQuery q(global_DBObjects.getDb());QVERIFY(q.exec("SELECT office_phone,cell_phone,email FROM people"));QVERIFY(q.next());
+        QCOMPARE(q.value(0).toString(),QString("+1 212 555 1234"));
+        QCOMPARE(q.value(1).toString(),QString("+1 212 555 7777"));
+        QCOMPARE(q.value(2).toString(),QString("jane@example.test"));
     }
     void ambiguousImportWaitsForReview(){
         seed();QTemporaryDir state;FakeContacts provider;auto c=incoming("Jane Smith","","");c.phones={"212 555 9999"};c.fields["office_phone"]="212 555 9999";provider.snapshot.contacts={c};ContactSyncSettingsModel model(&global_DBObjects,nullptr,"ContactTest",state.path());configure(model,provider);model.syncNow();QTRY_VERIFY(!model.busy());
