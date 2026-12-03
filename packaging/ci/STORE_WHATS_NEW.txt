@@ -3,3 +3,7 @@ Project Notes 6.5.4
 Cloud sync
 - Sync picks up again right away when you return to Project Notes or your network connection comes back.
 - After 10 minutes without any input, sync pauses so an idle window stops checking the server. Your next tap, click or keystroke resumes it.
+
+Fixes
+- A value you were still typing, such as a date, is now saved when you leave the page without clicking into another field first.
+- On iPhone and iPad, typing part of a name in the Managing Company or Project Manager list in Preferences and tapping Back now picks the match instead of leaving the setting unchanged.

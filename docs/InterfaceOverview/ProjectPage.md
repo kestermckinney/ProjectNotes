@@ -18,7 +18,7 @@ The Project Page provides a place to keep key project information where you can 
 
 ## Basic Project Information
 
-All of the fields below sit above the tabs and are editable inline — changes save automatically as you move to the next field.
+All of the fields below sit above the tabs and are editable inline — changes save automatically as you move to the next field. Leaving the page saves the field you are typing in too, so you can type a date and click the Back arrow straight away.
 
 | **Column** | **Description** |
 | :--- | :--- |
@@ -26,8 +26,8 @@ All of the fields below sit above the tabs and are editable inline — changes s
 | Project Name | The project name should remain consistent across multiple systems. It should be a concise description of the project. |
 | Company | The company the project work applies. |
 | Primary Contact | The primary contact at the company. |
-| Last Status | The last time the status report was ran. |
-| Last Invoice | The last date an invoice was sent. |
+| Status Date | The last time the status report was run. |
+| Invoice Date | The last date an invoice was sent. |
 | Budget | The overall budgeted cost of the project. |
 | Actual | The actual cost of the project. |
 | BAC | The budget at completion. The planned cost for all project work. |

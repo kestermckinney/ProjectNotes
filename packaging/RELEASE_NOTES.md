@@ -5,9 +5,21 @@
 - Sync picks up again right away when you return to Project Notes or your network connection comes back.
 - After 10 minutes without keyboard, mouse or touch input, sync pauses. A window left open overnight no longer keeps checking the server. Any input resumes sync at once.
 
+### Editing
+
+- Fixed: a value you were still typing was lost if you left the page without clicking into another field first. This hit dates most often, such as **Status Date** on the Project page, but also the financial fields, dropdowns, and the fields in status report items, team members, item comments and action items. Clicking the Back arrow, the sidebar or the breadcrumb, opening another record, or closing the app now saves it.
+- Fixed (iPhone and iPad): typing part of a name in the **Managing Company** or **Project Manager** list in Preferences and tapping Back without picking from the list left the setting unchanged. Back now picks the match, as pressing Return does.
+
 ### Email
 
 - Fixed: on Windows, reports sent inline through Outlook (Classic), including IFS reports, arrived as an attached `.html` file. The report now goes into the message body again, above your Outlook signature.
+- Fixed: an inline report could change the spacing of your Outlook signature. The report's styles now apply only to the report.
+
+### Contacts
+
+- Fixed: syncing contacts with Outlook (Classic) could blank a contact's phone numbers and email. Outlook keeps partial copies of contacts in hidden folders, such as its recipient cache and address book caches, and those copies overwrote the full contact. Sync now skips Outlook's hidden system folders, including the Outlook.com blocklist of blocked senders. When the same person is in more than one folder, only one copy updates them: the one in your default Contacts folder, or else the most complete one.
+- Exchange addresses are converted to normal email addresses. When Outlook has an address Project Notes can't read, the stored email is left unchanged.
+- Fixed: choosing source folders for Outlook contact sync could crash Project Notes.
 
 ### Updates
 
