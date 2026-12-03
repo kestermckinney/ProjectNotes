@@ -13,7 +13,7 @@ if not defined VCINSTALLDIR (
     )
 )
 
-set BUILD_CONFIG=Desktop_Qt_6_10_0_MSVC2022_64bit-Release
+set BUILD_CONFIG=Desktop_Qt_6_10_0_MSVC2022_64bit_Release
 set BUILD_DIR=%~dp0..\..\build\%BUILD_CONFIG%
 
 echo.

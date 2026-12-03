@@ -16,7 +16,7 @@ RequestExecutionLevel user
 
 ; ── Deploy directory (relative to this script's location) ─────────────────────
 !ifndef BUILD_CONFIG
-  !define BUILD_CONFIG "Desktop_Qt_6_10_0_MSVC2022_64bit-Release"
+  !define BUILD_CONFIG "Desktop_Qt_6_10_0_MSVC2022_64bit_Release"
 !endif
 !define BUILD_DIR    "..\..\build\${BUILD_CONFIG}"
 !define DEPLOY_DIR   "${BUILD_DIR}\deploy"

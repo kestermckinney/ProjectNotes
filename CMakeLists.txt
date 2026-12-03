@@ -186,9 +186,45 @@ endif()
 
 # ── Windows installer staging target ──────────────────────────────────────────
 if(WIN32)
-    set(SQLITESYNCPRO_BUILD_DIR
-        "${CMAKE_CURRENT_SOURCE_DIR}/../SqliteSyncPro/build/Desktop_Qt_6_10_0_MSVC2022_64bit-Release"
-        CACHE PATH "SqliteSyncPro release build directory")
+    # Qt Creator has named the release build folder both "...64bit-Release"
+    # and "...64bit_Release"; use whichever one holds a built Remote Host.
+    set(_ssp_build_root "${CMAKE_CURRENT_SOURCE_DIR}/../SqliteSyncPro/build")
+    set(_ssp_default "${_ssp_build_root}/Desktop_Qt_6_10_0_MSVC2022_64bit-Release")
+    foreach(_ssp_name Desktop_Qt_6_10_0_MSVC2022_64bit_Release Desktop_Qt_6_10_0_MSVC2022_64bit-Release)
+        if(EXISTS "${_ssp_build_root}/${_ssp_name}/admin/Project Notes Remote Host.exe")
+            set(_ssp_default "${_ssp_build_root}/${_ssp_name}")
+            break()
+        endif()
+    endforeach()
+    set(SQLITESYNCPRO_BUILD_DIR "${_ssp_default}" CACHE PATH "SqliteSyncPro release build directory")
+    # A cached default goes stale when Qt Creator recreates the folder under
+    # the other name; follow it rather than fail in the deploy step.
+    if(NOT EXISTS "${SQLITESYNCPRO_BUILD_DIR}/admin/Project Notes Remote Host.exe"
+       AND EXISTS "${_ssp_default}/admin/Project Notes Remote Host.exe")
+        message(STATUS "SqliteSyncPro build moved; using ${_ssp_default}")
+        set(SQLITESYNCPRO_BUILD_DIR "${_ssp_default}" CACHE PATH "SqliteSyncPro release build directory" FORCE)
+    endif()
+
+    # SqliteSyncPro's vcpkg manifest has no libpq, so a fresh SqliteSyncPro
+    # build has no libpq.dll beside the Remote Host. CI copies it there from the
+    # global vcpkg; do the same lookup here when the copy is missing.
+    set(PN_LIBPQ_DLL "${SQLITESYNCPRO_BUILD_DIR}/admin/libpq.dll")
+    if(NOT EXISTS "${PN_LIBPQ_DLL}")
+        # vcpkg.cmake records its root in Z_VCPKG_ROOT_DIR, also when Qt
+        # Creator loads it through its own wrapper toolchain file.
+        set(_vcpkg_roots "${Z_VCPKG_ROOT_DIR}" "$ENV{VCPKG_ROOT}")
+        if(CMAKE_TOOLCHAIN_FILE)
+            get_filename_component(_toolchain_root "${CMAKE_TOOLCHAIN_FILE}/../../.." ABSOLUTE)
+            list(APPEND _vcpkg_roots "${_toolchain_root}")
+        endif()
+        foreach(_root IN LISTS _vcpkg_roots)
+            if(_root AND EXISTS "${_root}/installed/x64-windows/bin/libpq.dll")
+                set(PN_LIBPQ_DLL "${_root}/installed/x64-windows/bin/libpq.dll")
+                message(STATUS "libpq.dll not in the SqliteSyncPro build; using ${PN_LIBPQ_DLL}")
+                break()
+            endif()
+        endforeach()
+    endif()
 
     # Locate windeployqt from the Qt installation used to build
     get_target_property(_qmake_loc Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
@@ -309,7 +345,7 @@ if(WIN32)
 
         # 5. SqliteSyncPro runtime DLLs
         COMMAND ${CMAKE_COMMAND} -E copy
-            "${SQLITESYNCPRO_BUILD_DIR}/admin/libpq.dll"
+            "${PN_LIBPQ_DLL}"
             "${DEPLOY_DIR}/libpq.dll"
 
         # 6. Application content

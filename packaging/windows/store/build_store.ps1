@@ -24,7 +24,7 @@
 #>
 param(
     [switch]$Local,
-    [string]$BuildDir = (Join-Path $PSScriptRoot '..\..\..\build\Desktop_Qt_6_10_0_MSVC2022_64bit-Release'),
+    [string]$BuildDir = (Join-Path $PSScriptRoot '..\..\..\build\Desktop_Qt_6_10_0_MSVC2022_64bit_Release'),
     [switch]$SkipDeploy
 )
 
