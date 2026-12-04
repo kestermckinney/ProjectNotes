@@ -37,7 +37,7 @@ ProjectsModel::ProjectsModel(DatabaseObjects* dbo) : SqlQueryModel(dbo)
         project_status,
         (case when budget > 0 then round((actual / budget) * 100.0, 2) else NULL end) pct_consumed,
         (case when actual > 0 and bcws > 0 then round(actual + (bac - bcwp) / (bcwp/actual*bcwp/bcws), 2) else NULL end) eac,
-        (case when bcwp > 0 then round((actual -  bcwp) / bcwp * 100.0, 2) else NULL end) cv,
+        (case when bcwp > 0 then round((bcwp - actual) / bcwp * 100.0, 2) else NULL end) cv,
         (case when bcws > 0 then round((bcwp -  bcws) / bcws * 100.0, 2) else NULL end) sv,
         (case when bac > 0 then round(bcwp / bac * 100.0, 2) else NULL end) pct_complete,
         (case when actual > 0 then round(bcwp / actual, 2) else NULL end) cpi,
@@ -271,22 +271,22 @@ QVariant ProjectsModel::data(const QModelIndex &index, int role) const
             else if (value >= 90.0)
                 return QVariant(QCOLOR_YELLOW);
         }
-        else if (index.column() == 17) // cost variance
+        else if (index.column() == 17) // cost variance: negative is over budget
         {
             double value = rawValue(index.row(), index.column()).toDouble();
 
-            if (value >= 10.0)
+            if (value <= -10.0)
                 return QVariant(QCOLOR_RED);
-            else if (value >= 5.0)
+            else if (value <= -5.0)
                 return QVariant(QCOLOR_YELLOW);
         }
-        else if (index.column() == 18)  // schedule variance
+        else if (index.column() == 18)  // schedule variance: negative is behind schedule
         {
             double value = rawValue(index.row(), index.column()).toDouble();
 
-            if (value >= 10.0)
+            if (value <= -10.0)
                 return QVariant(QCOLOR_RED);
-            else if (value >= 5.0)
+            else if (value <= -5.0)
                 return QVariant(QCOLOR_YELLOW);
         }
         else if (index.column() == 19)  // percent complete

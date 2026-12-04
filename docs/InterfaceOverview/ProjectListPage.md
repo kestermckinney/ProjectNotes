@@ -41,8 +41,8 @@ The Project List Page also provides in-depth earned value metrics based on the c
 | BCWP | The budgeted cost of work performed to date. |
 | BAC | The budget at completion. The planned cost for all project work. |
 | EAC | The estimated cost to complete the project based upon the current progress. |
-| CV | Cost variance of the project comparing actual costs to budgeted costs to date. This value will display yellow for a variance 5% or greater. This value will display red for a variance of 10% or greater. |
-| SV | Schedule variance of the project comparing actual work complete to the planned work complete to date. This value will display yellow for a variance 5% or greater. This value will display red for a variance of 10% or greater. |
+| CV | Cost variance of the project comparing the earned value (BCWP) to the actual cost to date. Negative means over budget. This value will display yellow when it is -5% or lower. This value will display red when it is -10% or lower. |
+| SV | Schedule variance of the project comparing actual work complete to the planned work complete to date. Negative means behind schedule. This value will display yellow when it is -5% or lower. This value will display red when it is -10% or lower. |
 | Complete | The percentage of overall planned work complete. This value will display yellow to indicate 90% or more of the work is complete. The value will display red to indicate 95% or more of the work is complete. |
 | CPI | The cost performance index. This value will display yellow for values less than 1.0. This value will display red for values of 0.8 or less. |
 | Status | The status of the project: Active or Closed. |

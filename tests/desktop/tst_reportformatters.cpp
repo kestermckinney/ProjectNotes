@@ -22,21 +22,22 @@ void ReportFormattersTest::periods(){
 }
 void ReportFormattersTest::metrics(){
     const auto normal = earnedValueMetrics("", "$25.00", "$30.00", "$35.00", "$100.00");
-    QCOMPARE(normal.cv, QString("-16.67%"));
+    // Standard sign: earned value above actual cost (under budget) is positive.
+    QCOMPARE(normal.cv, QString("16.67%"));
     QCOMPARE(normal.sv, QString("-14.29%"));
     QCOMPARE(normal.cpi, QString("1.20"));
     QVERIFY(normal.eac != QString("No Schedule"));
 
     const auto zeroActual = earnedValueMetrics("", "0", "30", "35", "100");
     QCOMPARE(zeroActual.eac, QString("No Schedule"));
-    QCOMPARE(zeroActual.cv, QString("-100.00%"));
+    QCOMPARE(zeroActual.cv, QString("100.00%"));
     QCOMPARE(zeroActual.sv, QString("-14.29%"));
     QCOMPARE(zeroActual.pctComplete, QString("30.00%"));
     QCOMPARE(zeroActual.cpi, QString("No Schedule"));
 
     const auto negativeActual = earnedValueMetrics("", "-25", "30", "35", "100");
     QCOMPARE(negativeActual.eac, QString("No Schedule"));
-    QCOMPARE(negativeActual.cv, QString("-183.33%"));
+    QCOMPARE(negativeActual.cv, QString("183.33%"));
     QCOMPARE(negativeActual.cpi, QString("No Schedule"));
 
     const auto zeroEarnedValue = earnedValueMetrics("", "25", "0", "35", "100");

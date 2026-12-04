@@ -5,6 +5,11 @@
 - Sync picks up again right away when you return to Project Notes or your network connection comes back.
 - After 10 minutes without keyboard, mouse or touch input, sync pauses. A window left open overnight no longer keeps checking the server. Any input resumes sync at once.
 
+### Projects
+
+- **CV (cost variance) now uses the standard earned value sign:** (BCWP - Actual) / BCWP. A project over budget now shows a negative CV, and one under budget a positive CV, the reverse of earlier versions. The yellow and red warnings follow: yellow at -5% or lower, red at -10% or lower. Status reports use the same sign.
+- Fixed: the SV (schedule variance) warning colors flagged projects that were ahead of schedule. SV now turns yellow at -5% or lower and red at -10% or lower, when a project falls behind.
+
 ### Editing
 
 - Fixed: a value you were still typing was lost if you left the page without clicking into another field first. This hit dates most often, such as **Status Date** on the Project page, but also the financial fields, dropdowns, and the fields in status report items, team members, item comments and action items. Clicking the Back arrow, the sidebar or the breadcrumb, opening another record, or closing the app now saves it.

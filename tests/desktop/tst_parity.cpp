@@ -506,6 +506,86 @@ private slots:
                  qPrintable(d.value("budget").toString()));
     }
 
+    // CV uses the standard earned value sign: (BCWP - Actual) / BCWP. Over
+    // budget is negative and flagged; under budget is positive and is not.
+    void test_03aa_costVarianceSign()
+    {
+        QVERIFY(!m_projectId.isEmpty());
+        auto save = [&](const QString& actual, const QString& bcwp) {
+            const int r = c->projectRowForId(m_projectId);
+            const QVariantMap d = c->getProjectData(r);
+            auto s = [&](const char* k) { return d.value(k).toString(); };
+            return c->saveProject(r, s("project_number"), s("project_name"), s("project_status"),
+                                  s("primary_contact"), s("client_id"),
+                                  s("last_status_date"), s("last_invoice_date"),
+                                  s("invoicing_period"), s("status_report_period"),
+                                  s("budget"), actual, bcwp, s("bcws"), s("bac"));
+        };
+        auto* projects = c->projectsListModel();
+        QVERIFY(projects);
+        const int cvColumn = 17;
+        QCOMPARE(projects->headerData(cvColumn, Qt::Horizontal).toString(), QStringLiteral("CV"));
+        auto cvCell = [&] {
+            const int r = c->projectRowForId(m_projectId);
+            return projects->index(r, cvColumn);
+        };
+        const QVariantMap before = c->getProjectData(c->projectRowForId(m_projectId));
+
+        QVERIFY2(save("110", "100"), qPrintable(c->lastSaveError()));
+        QCOMPARE(c->getProjectData(c->projectRowForId(m_projectId)).value("cv").toString(),
+                 QStringLiteral("-10.00%"));
+        QCOMPARE(cvCell().data(Qt::ForegroundRole).value<QColor>(), QCOLOR_RED);
+
+        QVERIFY2(save("106", "100"), qPrintable(c->lastSaveError()));
+        QCOMPARE(cvCell().data(Qt::ForegroundRole).value<QColor>(), QCOLOR_YELLOW);
+
+        QVERIFY2(save("90", "100"), qPrintable(c->lastSaveError()));
+        QCOMPARE(c->getProjectData(c->projectRowForId(m_projectId)).value("cv").toString(),
+                 QStringLiteral("10.00%"));
+        QVERIFY(!cvCell().data(Qt::ForegroundRole).isValid());
+
+        QVERIFY2(save(before.value("actual").toString(), before.value("bcwp").toString()),
+                 qPrintable(c->lastSaveError()));
+    }
+
+    void test_03ab_scheduleVarianceColors()
+    {
+        QVERIFY(!m_projectId.isEmpty());
+        auto save = [&](const QString& bcwp, const QString& bcws) {
+            const int r = c->projectRowForId(m_projectId);
+            const QVariantMap d = c->getProjectData(r);
+            auto s = [&](const char* k) { return d.value(k).toString(); };
+            return c->saveProject(r, s("project_number"), s("project_name"), s("project_status"),
+                                  s("primary_contact"), s("client_id"),
+                                  s("last_status_date"), s("last_invoice_date"),
+                                  s("invoicing_period"), s("status_report_period"),
+                                  s("budget"), s("actual"), bcwp, bcws, s("bac"));
+        };
+        auto* projects = c->projectsListModel();
+        QVERIFY(projects);
+        const int svColumn = 18;
+        QCOMPARE(projects->headerData(svColumn, Qt::Horizontal).toString(), QStringLiteral("SV"));
+        auto svCell = [&] {
+            const int r = c->projectRowForId(m_projectId);
+            return projects->index(r, svColumn);
+        };
+        const QVariantMap before = c->getProjectData(c->projectRowForId(m_projectId));
+
+        // Behind schedule (negative SV) warns.
+        QVERIFY2(save("90", "100"), qPrintable(c->lastSaveError()));
+        QCOMPARE(svCell().data(Qt::ForegroundRole).value<QColor>(), QCOLOR_RED);
+
+        QVERIFY2(save("94", "100"), qPrintable(c->lastSaveError()));
+        QCOMPARE(svCell().data(Qt::ForegroundRole).value<QColor>(), QCOLOR_YELLOW);
+
+        // Ahead of schedule does not.
+        QVERIFY2(save("110", "100"), qPrintable(c->lastSaveError()));
+        QVERIFY(!svCell().data(Qt::ForegroundRole).isValid());
+
+        QVERIFY2(save(before.value("bcwp").toString(), before.value("bcws").toString()),
+                 qPrintable(c->lastSaveError()));
+    }
+
     void test_03b_projectFolders()
     {
         FolderManager folders;

@@ -42,7 +42,7 @@ The financial fields below show only when **Show Internal / Budget Items** is on
 | BCWS | The budgeted cost of work scheduled: the planned value of the work that should be done by now. |
 | BAC | The budget at completion. The planned cost for all project work. |
 | EAC | Calculated. The estimate at completion: what the whole project is expected to cost, based on cost and schedule performance so far. |
-| CV | Calculated. The cost variance as a percentage: how far the actual cost is above (positive) or below (negative) the earned value. |
+| CV | Calculated. The cost variance as a percentage of BCWP: (BCWP - Actual) / BCWP. Negative means the work is costing more than its earned value (over budget); positive means under budget. |
 | SV | Calculated. The schedule variance as a percentage: how far the earned value is ahead of (positive) or behind (negative) the planned value. |
 | CPI | Calculated. The cost performance index: BCWP divided by Actual. Below 1 means the work is costing more than planned. |
 | % Complete | Calculated. BCWP as a percentage of BAC. |
