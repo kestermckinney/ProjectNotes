@@ -1977,6 +1977,82 @@ private slots:
         assertClean("long text fields show their start");
     }
 
+    // Password fields carry an eye button that shows the typed text and hides
+    // it again (issue #128); other fields do not. Covers a plain TextField and
+    // a schema form's "password" field, which sets echoMode after creation.
+    void test_09ac_passwordFieldsCanBeRevealed()
+    {
+        clearWarnings();
+        QQmlComponent component(engine);
+        component.setData(R"(
+            import QtQuick
+            import QtQuick.Controls.Basic
+            import QtQuick.Layouts
+            import ProjectNotesDesktop
+            ColumnLayout {
+                width: 400
+                TextField { objectName: "plainField"; text: "visible" }
+                TextField { objectName: "maskedField"; echoMode: TextInput.Password; text: "secret" }
+                SchemaForm {
+                    objectName: "form"
+                    Layout.fillWidth: true
+                    fields: [{ key: "pw", label: "Password", type: "password" }]
+                    values: ({ pw: "hunter2" })
+                }
+            }
+        )", QUrl());
+        QScopedPointer<QObject> object(component.create());
+        QVERIFY2(object, qPrintable(component.errorString()));
+        auto* rootItem = qobject_cast<QQuickItem*>(object.data());
+        QVERIFY(rootItem);
+        QQuickWindow window;
+        rootItem->setParentItem(window.contentItem());
+        window.resize(400, 300);
+        window.show();
+
+        auto eyeOf = [](QQuickItem* field) {
+            return field->findChild<QQuickItem*>(QStringLiteral("passwordRevealButton"));
+        };
+        auto findField = [&](auto pred) -> QQuickItem* {
+            QList<QQuickItem*> pending{rootItem};
+            while (!pending.isEmpty()) {
+                QQuickItem* item = pending.takeLast();
+                pending.append(item->childItems());
+                if (item->inherits("QQuickTextField") && pred(item))
+                    return item;
+            }
+            return nullptr;
+        };
+        const int normal = 0;    // TextInput.Normal
+        const int password = 2;  // TextInput.Password
+
+        QQuickItem* plain = findField([](QQuickItem* f) { return f->objectName() == QLatin1String("plainField"); });
+        QVERIFY(plain && eyeOf(plain));
+        QVERIFY(!eyeOf(plain)->isVisible());
+
+        QQuickItem* masked = findField([](QQuickItem* f) { return f->objectName() == QLatin1String("maskedField"); });
+        QQuickItem* schema = nullptr;
+        QTRY_VERIFY_WITH_TIMEOUT((schema = findField([](QQuickItem* f) {
+            return f->property("text").toString() == QLatin1String("hunter2"); })) != nullptr, 3000);
+
+        for (QQuickItem* field : {masked, schema}) {
+            QVERIFY(field && eyeOf(field));
+            QVERIFY2(eyeOf(field)->isVisible(), qPrintable(describe(field)));
+            QCOMPARE(field->property("echoMode").toInt(), password);
+            QVERIFY(field->property("rightPadding").toReal() > eyeOf(field)->width());
+
+            QVERIFY(QMetaObject::invokeMethod(field, "togglePasswordRevealed"));
+            QCOMPARE(field->property("echoMode").toInt(), normal);
+            QVERIFY(field->property("passwordRevealed").toBool());
+            QVERIFY2(eyeOf(field)->isVisible(), "the eye stays so the text can be hidden again");
+
+            QVERIFY(QMetaObject::invokeMethod(field, "togglePasswordRevealed"));
+            QCOMPARE(field->property("echoMode").toInt(), password);
+            QVERIFY(!field->property("passwordRevealed").toBool());
+        }
+        assertClean("password fields can be revealed");
+    }
+
     // A plugin Settings section's table loads saved rows and saves edits. The
     // rows reach QML through PluginUiController::settingValues as a sequence
     // wrapper (Array.isArray false), which once left the table empty; an edit

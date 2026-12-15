@@ -11,7 +11,7 @@ FormField {
     anchors.leftMargin: 0
     anchors.rightMargin: 0
     leftPadding: 0
-    rightPadding: 0
+    baseRightPadding: 0
     horizontalAlignment: TextInput.AlignRight
     font.pixelSize: Theme.body; font.letterSpacing: Theme.tracking(Theme.body)
     background: Item {}
