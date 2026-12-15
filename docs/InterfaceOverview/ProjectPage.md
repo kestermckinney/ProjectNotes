@@ -6,13 +6,13 @@ The Project Page provides a place to keep key project information where you can 
 
 **To open a project:**
 
-1. From the [Project List Page](<ProjectListPage.md>), click the project's card.
+- From the [Project List Page](<ProjectListPage.md>), click the project's card.
 
 
 
 **To view project status information:**
 
-1. Click the **Status Report** tab from the Project Page.
+- Click the **Status Report** tab from the Project Page.
 
 
 
@@ -60,23 +60,23 @@ Status report items are temporary items, shown under the **Status Report** tab. 
 
 **To add a status report item:**
 
-1. From the **Status Report** tab, click **+ Add Status Item**.
-2. Choose the **Category** from the drop down.
-3. Type the **Description**.
+- From the **Status Report** tab, click **+ Add Status Item**.
+- Choose the **Category** from the drop down.
+- Type the **Description**.
 
 
 
 **To remove a status report item:**
 
-1. Click the **×** button on the status item row.
+- Click the **×** button on the status item row.
 
 
 
 **To edit a status report item:**
 
-1. Click into the **Category** drop down or the **Description** field.
-2. Type in or select the new value.
-3. Click out of the field or press **Enter** — the change saves automatically.
+- Click into the **Category** drop down or the **Description** field.
+- Type in or select the new value.
+- Click out of the field or press **Enter** — the change saves automatically.
 
 
 
@@ -93,30 +93,30 @@ Team members are set up under the **Team** tab of the Project Page. Team members
 
 **To add a team member:**
 
-1. From the **Team** tab, click **+ Add Member**.
-2. Search for and click the contact you want to add — they only need to already exist in the [Contacts List Page](<ContactsListPage.md>).
-3. Type a **Role**, if the auto-filled value isn't the one you want.
-4. Check **Receive Status** if the team member will receive a status report.
+- From the **Team** tab, click **+ Add Member**.
+- Search for and click the contact you want to add — they only need to already exist in the [Contacts List Page](<ContactsListPage.md>).
+- Type a **Role**, if the auto-filled value isn't the one you want.
+- Check **Receive Status** if the team member will receive a status report.
 
 
 
 **To remove a team member:**
 
-1. Click the **×** button on the team member row. Note: You may not be able to remove the team member if they are associated with other project information (for example an assigned tracker item). In that case Project Notes opens the Search Page so you can find and clear the reference first.
+- Click the **×** button on the team member row. Note: You may not be able to remove the team member if they are associated with other project information (for example an assigned tracker item). In that case Project Notes opens the Search Page so you can find and clear the reference first.
 
 
 
 **To edit a team member:**
 
-1. Click into the **Role** field or the **Receive Status** checkbox.
-2. Type in or select the new value.
-3. Click out of the field — the change saves automatically.
+- Click into the **Role** field or the **Receive Status** checkbox.
+- Type in or select the new value.
+- Click out of the field — the change saves automatically.
 
 **To navigate to a team member's contact record:**
 
-1. Right-click on a team member's row (or click its **⋮** button) to open its menu.
-2. Choose **Go To Contact** from the menu.
-3. The application will automatically switch to the Contacts page and open that contact's full record.
+- Right-click on a team member's row (or click its **⋮** button) to open its menu.
+- Choose **Go To Contact** from the menu.
+- The application will automatically switch to the Contacts page and open that contact's full record.
 
 **To add team members from vCards:**
 
@@ -151,9 +151,9 @@ Links to project documents and web locations are set up under the **Locations** 
 
 **To add a location:**
 
-1. From the **Locations** tab, click **+ Add Location** to add a blank row, click **Browse File** to pick a file and add it as a new location, or click **Browse Folder** to add a folder such as the project folder.
-2. Choose the **Type** from the drop down, if the preferred value doesn't auto fill.
-3. Type the **Description** and **Location** (path or web link).
+- From the **Locations** tab, click **+ Add Location** to add a blank row, click **Browse File** to pick a file and add it as a new location, or click **Browse Folder** to add a folder such as the project folder.
+- Choose the **Type** from the drop down, if the preferred value doesn't auto fill.
+- Type the **Description** and **Location** (path or web link).
 
 
 
@@ -165,15 +165,15 @@ You can drag one or more files or folders from Finder (macOS) or File Explorer (
 
 **To remove a location:**
 
-1. Click the **×** button on the location row.
+- Click the **×** button on the location row.
 
 
 
 **To edit a location:**
 
-1. Click into the **Type** drop down, or the **Description** or **Location** field.
-2. Type in or select the new value.
-3. Click out of the field — the change saves automatically.
+- Click into the **Type** drop down, or the **Description** or **Location** field.
+- Type in or select the new value.
+- Click out of the field — the change saves automatically.
 
 
 
@@ -181,15 +181,15 @@ You can drag one or more files or folders from Finder (macOS) or File Explorer (
 
 One folder location can be the project's primary project folder, marked with a star. It is either a **File Folder** on your computer or a Microsoft Teams channel folder, which is a **Web Link** to the team's SharePoint site. Plugins, reports and Archive Mail save their files there. Saving to a Teams folder needs the Office 365 account from **Settings > Office 365 Integration**. File Finder fills it in when it finds the project's folder, unless you have already made a choice. A project can also have no project folder at all.
 
-1. Click the **⋮** button on a **File Folder** location.
-2. Choose **Set as Primary Project Folder** to make it the project's folder, or **Clear Primary Project Folder** on the starred one to leave the project without a folder.
-3. Once you have set or cleared it, File Finder leaves your choice alone. Choose **Let File Finder Choose Project Folder** to hand the choice back; if the project has no folder, the next scan picks the one File Finder finds.
+- Click the **⋮** button on a **File Folder** location.
+- Choose **Set as Primary Project Folder** to make it the project's folder, or **Clear Primary Project Folder** on the starred one to leave the project without a folder.
+- Once you have set or cleared it, File Finder leaves your choice alone. Choose **Let File Finder Choose Project Folder** to hand the choice back; if the project has no folder, the next scan picks the one File Finder finds.
 
 Deleting the starred location leaves the project without a project folder.
 
 **To open a location:**
 
-1. Click the open-in-new icon on the location row. Project Notes opens the file or web link with your system's default handler.
+- Click the open-in-new icon on the location row. Project Notes opens the file or web link with your system's default handler.
 
 
 
@@ -199,24 +199,24 @@ Meeting notes associated with a project are kept under the **Notes** tab. All of
 
 **To add a note:**
 
-1. From the **Notes** tab, click **+ Add Note**. A new note opens immediately with the default project manager as an attendee for the current date.
-2. Type in the **Title**.
-3. Choose a different **Date**, if it is not the current date.
-4. Enter the meeting notes in the note editor.
+- From the **Notes** tab, click **+ Add Note**. A new note opens immediately with the default project manager as an attendee for the current date.
+- Type in the **Title**.
+- Choose a different **Date**, if it is not the current date.
+- Enter the meeting notes in the note editor.
 
 
 
 **To remove a note:**
 
-1. Click the note's card to open it.
-2. Click **Delete** in the bar above the note.
-3. Click **Yes** to confirm the deletion. Note: You may not be able to delete the note if it is associated with other project information. In this case, clicking **Yes** opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
+- Click the note's card to open it.
+- Click **Delete** in the bar above the note.
+- Click **Yes** to confirm the deletion. Note: You may not be able to delete the note if it is associated with other project information. In this case, clicking **Yes** opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
 
 
 
 **To edit a note:**
 
-1. Click the note's card to open it.
-2. Update the **Title**, **Date**, or the meeting notes — changes save automatically.
+- Click the note's card to open it.
+- Update the **Title**, **Date**, or the meeting notes — changes save automatically.
 
 See [Notes Page](<NotesPage.md>) for how to take notes and assign action items once a note is open.

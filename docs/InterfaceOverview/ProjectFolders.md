@@ -28,9 +28,9 @@ Create folders from **Settings > Project Folders**, or right-click any folder he
 
 **To create a folder in Settings:**
 
-1. Open **Settings** and go to the **Project Folders** section.
-2. Type a name into the **New folder name…** field.
-3. Click **Add Folder**.
+- Open **Settings** and go to the **Project Folders** section.
+- Type a name into the **New folder name…** field.
+- Click **Add Folder**.
 
 The new folder appears in the Settings list and as a group in the project sidebar, starting with a star icon and the first color swatch. Folder names must be unique; a name that differs from an existing one only by capitalization is refused.
 
@@ -50,8 +50,8 @@ Drag a project row in the sidebar and drop it onto a folder header. The project 
 
 The **Move To Folder** dialog does the same thing without dragging:
 
-1. Right-click the project. This works in the sidebar, on its card on the [Project List Page](<ProjectListPage.md>), or on its own [Project Page](<ProjectPage.md>). Choose **Move To…** and the **Move To Folder** dialog opens.
-2. Click the destination folder. The dialog closes with no separate confirm step.
+- Right-click the project. This works in the sidebar, on its card on the [Project List Page](<ProjectListPage.md>), or on its own [Project Page](<ProjectPage.md>). Choose **Move To…** and the **Move To Folder** dialog opens.
+- Click the destination folder. The dialog closes with no separate confirm step.
 
 Choosing **Not Categorized** at the bottom of the list takes the project out of its folder.
 

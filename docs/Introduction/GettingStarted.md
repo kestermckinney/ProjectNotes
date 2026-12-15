@@ -16,11 +16,11 @@ Cloud sync is provided by a **Project Notes Pro** subscription. The hosting is f
 
 **To enable cloud sync:**
 
-1. Subscribe at [www.projectnotespro.com](https://www.projectnotespro.com).
-2. Click the **Settings** icon in the icon rail and open the **Cloud Sync** section.
-3. Check **Enable cloud sync**.
-4. Enter the **Sync Email** and **Sync Password** for your Project Notes Pro account.
-5. Optionally set an **Encryption Phrase** to encrypt your data before it leaves your machine. Keep it somewhere safe — it cannot be recovered, and every device must use the same phrase.
+- Subscribe at [www.projectnotespro.com](https://www.projectnotespro.com).
+- Click the **Settings** icon in the icon rail and open the **Cloud Sync** section.
+- Check **Enable cloud sync**.
+- Enter the **Sync Email** and **Sync Password** for your Project Notes Pro account.
+- Optionally set an **Encryption Phrase** to encrypt your data before it leaves your machine. Keep it somewhere safe — it cannot be recovered, and every device must use the same phrase.
 
 Each field saves as soon as you enter it — there is no separate OK or Save step.
 
@@ -32,18 +32,18 @@ You will need to setup yourself to manage all of the projects. First you need to
 
 **To setup Project Notes:**
 
-1. Click the **Companies** icon in the icon rail.
-2. Click **+ New** in the bar above the list.
-3. Type in ***"Your Company Name"*** in the new row.
-4. Click the **Contacts** icon in the icon rail.
-5. Click **+ New** in the bar above the list.
-6. Type your **Name, Email**, and **Role** in the new row.
-7. Choose **Preferences** from the app menu (the menu icon at the top of the icon rail).
-8. Select yourself as the **Project Manager**.
-9. Select ***"Your Company Name"*** as the **Managing Company**.
-10. Still in **Settings**, open **Email, Contacts, and Calendar** and choose your **Integration**.
-11. Open **Settings > Meeting Templates** and review the standard meeting types, such as status meetings and kickoffs. Customize their subjects, agendas and durations, or add your own types.
-12. Open **Settings > File Finder** and add the root folder where your project files are stored.
+- Click the **Companies** icon in the icon rail.
+- Click **+ New** in the bar above the list.
+- Type in ***"Your Company Name"*** in the new row.
+- Click the **Contacts** icon in the icon rail.
+- Click **+ New** in the bar above the list.
+- Type your **Name, Email**, and **Role** in the new row.
+- Choose **Preferences** from the app menu (the menu icon at the top of the icon rail).
+- Select yourself as the **Project Manager**.
+- Select ***"Your Company Name"*** as the **Managing Company**.
+- Still in **Settings**, open **Email, Contacts, and Calendar** and choose your **Integration**.
+- Open **Settings > Meeting Templates** and review the standard meeting types, such as status meetings and kickoffs. Customize their subjects, agendas and durations, or add your own types.
+- Open **Settings > File Finder** and add the root folder where your project files are stored.
 
 Steps 10 and 11 are the start of email and meeting setup. See [Email and Meeting Setup](<../InterfaceOverview/EmailAndMeetingSetup.md>) for the rest, including what to configure on Windows, macOS and Linux.
 

@@ -4,8 +4,8 @@ The Application Menu is the single menu for the whole app — there is no tradit
 
 **To open the Application Menu:**
 
-1. Click the **menu** icon at the top of the icon rail (the leftmost, vertical strip of icons on the far left of the window).
-2. Click a group name — **File**, **Plugins** (only shown when plugins add global menu items), **Edit**, **View**, or **Help** — to open its items in a flyout beside it. Hovering a group name for a moment opens it automatically, the same way a native menu bar works.
+- Click the **menu** icon at the top of the icon rail (the leftmost, vertical strip of icons on the far left of the window).
+- Click a group name — **File**, **Plugins** (only shown when plugins add global menu items), **Edit**, **View**, or **Help** — to open its items in a flyout beside it. Hovering a group name for a moment opens it automatically, the same way a native menu bar works.
 
 Most items also have a keyboard shortcut, shown beside the item's label. The tables below give the Windows/Linux form; on macOS, **Ctrl** is shown and pressed as **⌘** instead (the platform's own convention — Project Notes doesn't need a separate macOS shortcut for these, and the on-screen key always matches whatever your OS actually expects).
 

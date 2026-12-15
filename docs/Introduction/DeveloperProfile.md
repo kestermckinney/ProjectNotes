@@ -49,10 +49,10 @@ This routes cloud sync to the Project Notes Pro **test** environment instead of 
 
 ## Typical Workflow
 
-1. Launch with `--developer-profile dev` (or whatever name you chose).
-2. A fresh, empty database is created in the `dev/` subfolder of the app-data directory on first run.
-3. Populate it with test data — imports, plugin runs, XML files, etc. — without touching the production database.
-4. When you are done, simply close the window. All test data stays in the profile-specific files.
+- Launch with `--developer-profile dev` (or whatever name you chose).
+- A fresh, empty database is created in the `dev/` subfolder of the app-data directory on first run.
+- Populate it with test data — imports, plugin runs, XML files, etc. — without touching the production database.
+- When you are done, simply close the window. All test data stays in the profile-specific files.
 
 ## Notes for Plugin Developers
 

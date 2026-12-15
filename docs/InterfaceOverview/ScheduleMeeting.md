@@ -6,10 +6,10 @@ Two things must exist first: at least one meeting type in **Settings > Meeting T
 
 ## Creating an invitation
 
-1. Right-click a project, on the Projects list or on the project's own page, and choose **Schedule Meeting…**.
-2. Under **Which meeting?**, pick a **Meeting type**. Project Notes fills the subject and agenda from the project and the type.
-3. Under **Who should attend?**, check the contacts to invite and set each one **Required** or **Optional**.
-4. Click **Open Invite**.
+- Right-click a project, on the Projects list or on the project's own page, and choose **Schedule Meeting…**.
+- Under **Which meeting?**, pick a **Meeting type**. Project Notes fills the subject and agenda from the project and the type.
+- Under **Who should attend?**, check the contacts to invite and set each one **Required** or **Optional**.
+- Click **Open Invite**.
 
 The invite opens straight away. There is no confirmation step between the button and your calendar application.
 

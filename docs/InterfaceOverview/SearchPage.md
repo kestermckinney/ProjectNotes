@@ -6,16 +6,16 @@ The Search Page performs a full-text search across the entire database. Results 
 
 **To access the Search Page:**
 
-1. Click the **Search** icon in the icon rail, or choose **Search…** from the app menu.
+- Click the **Search** icon in the icon rail, or choose **Search…** from the app menu.
 
 
 
 **To search for text:**
 
-1. From the Search Page, type in the search box. Results update automatically as you type.
+- From the Search Page, type in the search box. Results update automatically as you type.
 
 
 
 **To open a found item:**
 
-1. From the Search Page, click the result row.
+- From the Search Page, click the result row.

@@ -38,24 +38,24 @@ New items can only be created from within a project — open the project's [Proj
 
 **To add a new item:**
 
-1. From the project's **Tracker** tab, click **+ Add Item**. The item opens immediately in the [Action Item Detail Page](<ActionItemDetailPage.md>).
-2. Type in the **Item Name** and **Description**, and select the **Assigned To** contact.
-3. Select the **Due Date**, if required.
+- From the project's **Tracker** tab, click **+ Add Item**. The item opens immediately in the [Action Item Detail Page](<ActionItemDetailPage.md>).
+- Type in the **Item Name** and **Description**, and select the **Assigned To** contact.
+- Select the **Due Date**, if required.
 
 
 
 **To delete an item:**
 
-1. Open the item (click its card) to reach the [Action Item Detail Page](<ActionItemDetailPage.md>).
-2. Click **Delete** in the bar above the item.
-3. Click **Yes** to confirm the deletion. Note: You may not be able to delete the item if it is associated with other project information. In this case, clicking **Yes** opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
+- Open the item (click its card) to reach the [Action Item Detail Page](<ActionItemDetailPage.md>).
+- Click **Delete** in the bar above the item.
+- Click **Yes** to confirm the deletion. Note: You may not be able to delete the item if it is associated with other project information. In this case, clicking **Yes** opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
 
 
 
 **To edit an item:**
 
-1. From the project's **Tracker** tab, click the field you want to change directly on the card, or click the card to open the full [Action Item Detail Page](<ActionItemDetailPage.md>) for every field.
-2. Type in or select the new value — changes save automatically.
+- From the project's **Tracker** tab, click the field you want to change directly on the card, or click the card to open the full [Action Item Detail Page](<ActionItemDetailPage.md>) for every field.
+- Type in or select the new value — changes save automatically.
 
 ### Moving and Copying Items
 

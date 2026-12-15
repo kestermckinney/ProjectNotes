@@ -43,8 +43,8 @@ If your settings came from another computer and name a choice this one lacks, su
 
 ## Windows with Outlook Classic
 
-1. Open **Settings > Email, Contacts, and Calendar** and set **Integration** to **Outlook (Classic)**.
-2. Start Outlook and leave it running. Handoff is faster when Outlook is already open.
+- Open **Settings > Email, Contacts, and Calendar** and set **Integration** to **Outlook (Classic)**.
+- Start Outlook and leave it running. Handoff is faster when Outlook is already open.
 
 Project Notes starts Outlook (classic) itself, so the `.eml` and `.ics` file associations don't matter.
 
@@ -54,8 +54,8 @@ When you schedule a meeting, Outlook opens an unsent meeting window. The attende
 
 ## Windows with the new Outlook
 
-1. Set **Integration** to **Outlook**.
-2. Sign in to the new Outlook with the account you send project mail from.
+- Set **Integration** to **Outlook**.
+- Sign in to the new Outlook with the account you send project mail from.
 
 Project Notes opens the new Outlook directly, even when Outlook (classic) or another app holds the `.eml` and `.ics` associations.
 
@@ -69,9 +69,9 @@ If you want the meeting to arrive with its attendees already filled in, use **Ou
 
 ## macOS with Mail and Calendar
 
-1. Set **Integration** to **MacOS Email and Calendar**.
-2. Open Mail and Calendar at least once and add the account you send project mail from.
-3. Schedule a test meeting. macOS asks whether Project Notes may access your calendars. Allow full access.
+- Set **Integration** to **MacOS Email and Calendar**.
+- Open Mail and Calendar at least once and add the account you send project mail from.
+- Schedule a test meeting. macOS asks whether Project Notes may access your calendars. Allow full access.
 
 This mode also turns on contact synchronization against the Contacts app on this Mac directly — there is no separate account or password to enter. The first sync asks for access under **System Settings > Privacy & Security > Contacts**. See [Contact Synchronization](<Preferences.md#contact-synchronization>) for matching, export, and review details.
 
@@ -83,23 +83,23 @@ If you would rather work with files, choose **Default Application** instead. Mai
 
 ## Linux
 
-1. Set **Integration** to **Default Application**.
-2. Make sure your desktop has a mail application registered for `message/rfc822` and a calendar application registered for `text/calendar`. Most desktops set this when you install Evolution, Geary, Thunderbird or GNOME Calendar.
+- Set **Integration** to **Default Application**.
+- Make sure your desktop has a mail application registered for `message/rfc822` and a calendar application registered for `text/calendar`. Most desktops set this when you install Evolution, Geary, Thunderbird or GNOME Calendar.
 
 If your desktop has no handler for either type, choose **Thunderbird** instead and give Project Notes the path to it.
 
 ## Thunderbird on any platform
 
-1. Set **Integration** to **Thunderbird**.
-2. Fill in **Thunderbird executable**. A plain command such as `thunderbird` works when it is on your path. A full path works too. For the Flatpak build, enter `flatpak run org.mozilla.Thunderbird`.
+- Set **Integration** to **Thunderbird**.
+- Fill in **Thunderbird executable**. A plain command such as `thunderbird` works when it is on your path. A full path works too. For the Flatpak build, enter `flatpak run org.mozilla.Thunderbird`.
 
 Emails open in a Thunderbird compose window with the attachments already added. Meetings are passed to Thunderbird as a calendar file; Thunderbird asks which calendar to import into, and you send the invitations from the event.
 
 ## iCloud on any platform
 
-1. Set **Integration** to **iCloud**.
-2. Enter the Apple Account used for iCloud Calendar and Contacts. If its iCloud Mail address is different, enter that in the optional mail-address field.
-3. Generate an app-specific password at [account.apple.com](https://account.apple.com/), enter it under **Contact Synchronization**, and click **Save password**. Project Notes keeps it in the operating system credential store, not in the database.
+- Set **Integration** to **iCloud**.
+- Enter the Apple Account used for iCloud Calendar and Contacts. If its iCloud Mail address is different, enter that in the optional mail-address field.
+- Generate an app-specific password at [account.apple.com](https://account.apple.com/), enter it under **Contact Synchronization**, and click **Save password**. Project Notes keeps it in the operating system credential store, not in the database.
 
 Project Notes stores email as an unsent message in iCloud Mail's Drafts mailbox. It creates calendar events in iCloud Calendar without attendees so the provider cannot send invitations during creation. Click **Copy Attendees** before creating a meeting, then open iCloud Calendar and paste them into the event before sending the invitations.
 
@@ -133,16 +133,16 @@ Many organizations block users from consenting to apps, and then an administrato
 
 ### Sign in
 
-1. Open **Settings > Office 365 Integration**.
-2. Enter the **Microsoft Entra tenant ID**. The default, `organizations`, accepts a work or school account from any organization. Enter a specific tenant ID to restrict it to yours.
-3. Enter the **Application (client) ID** from the registration.
-4. Click **Sign in to Microsoft 365**. Project Notes shows a short code and a button that opens Microsoft's sign-in page.
-5. Click **Copy code**, click **Open Microsoft sign-in page**, paste the code and finish signing in with your browser.
-6. Return to Project Notes. The status line turns green when the account is verified.
+- Open **Settings > Office 365 Integration**.
+- Enter the **Microsoft Entra tenant ID**. The default, `organizations`, accepts a work or school account from any organization. Enter a specific tenant ID to restrict it to yours.
+- Enter the **Application (client) ID** from the registration.
+- Click **Sign in to Microsoft 365**. Project Notes shows a short code and a button that opens Microsoft's sign-in page.
+- Click **Copy code**, click **Open Microsoft sign-in page**, paste the code and finish signing in with your browser.
+- Return to Project Notes. The status line turns green when the account is verified.
 
 Your refresh token goes into the operating system credential vault. Access tokens stay in memory only.
 
-7. Go back to **Settings > Email, Contacts, and Calendar** and set **Integration** to **Microsoft 365 drafts**.
+- Go back to **Settings > Email, Contacts, and Calendar** and set **Integration** to **Microsoft 365 drafts**.
 
 If you signed in before meeting scheduling existed, sign out and sign in again. The older sign-in did not ask for calendar permission, and a draft event cannot be created without it.
 
@@ -150,10 +150,10 @@ If you signed in before meeting scheduling existed, sign out and sign in again. 
 
 **Settings > Email Templates** configures the subject and body for six email types: **Send Meeting Notes**, **Tracker Items Report**, **Status Report**, **Meeting Notes Report**, **Project Email**, and **Share Location**.
 
-1. Pick the **Workflow**.
-2. Edit the **Subject**.
-3. Edit the **Rich body**. For reports and location sharing, keep exactly one `{{ content.body }}` block: the generated report, link, or attachment description lands there. Project Email can consist entirely of your configured prose and does not require that block.
-4. **Reset** restores the built-in wording for that workflow.
+- Pick the **Workflow**.
+- Edit the **Subject**.
+- Edit the **Rich body**. For reports and location sharing, keep exactly one `{{ content.body }}` block: the generated report, link, or attachment description lands there. Project Email can consist entirely of your configured prose and does not require that block.
+- **Reset** restores the built-in wording for that workflow.
 
 Right-click the subject or the body to insert a field instead of typing it. The fields that resolve are:
 
@@ -183,11 +183,11 @@ Templates are stored for the open database and the active Project Notes profile.
 
 Each standard type includes a purpose, an agenda and a 60-minute duration. Its subject inserts the project number and name. Internal types end in **(Internal)**; customer-facing titles omit **Customer**. Edit these types to suit your organization, or add your own:
 
-1. Click **New**.
-2. Give it a **Name**, such as `Status Meeting`.
-3. Pick a **Duration** between 15 minutes and 4 hours.
-4. Write the **Subject**, for example `{{ project.number }} {{ project.name }} Status Meeting`.
-5. Write the **Agenda**. It becomes the body of the invitation.
+- Click **New**.
+- Give it a **Name**, such as `Status Meeting`.
+- Pick a **Duration** between 15 minutes and 4 hours.
+- Write the **Subject**, for example `{{ project.number }} {{ project.name }} Status Meeting`.
+- Write the **Agenda**. It becomes the body of the invitation.
 
 **Duplicate** copies a type when two of them differ only slightly, naming the copy `<original name> (copy)`. **Delete** removes one. Switching to another type, clicking **New**, clicking **Duplicate**, or leaving the tab all save your current draft; a type left completely blank is discarded instead. A draft with a name but an invalid subject or agenda — for example, a field Project Notes doesn't recognize — is kept, but a dialog blocks you from switching away until you fix it or discard the draft.
 
@@ -201,10 +201,10 @@ Meeting types live in the open database, next to the email templates.
 
 Run one of each before you rely on it.
 
-1. Open a project that has a team with real email addresses.
-2. Right-click it, choose **Reports > Status…**, select **Email the report**, pick one recipient who is you, and click **Send Email**. Your client should open a draft addressed to you.
-3. Right-click the project again and choose **Schedule Meeting…**. Pick a meeting type, pick yourself as the only attendee, and click **Open Invite**. Your calendar application should open an event.
-4. Send both. Check that they arrive and that the formatting and attachments survived.
+- Open a project that has a team with real email addresses.
+- Right-click it, choose **Reports > Status…**, select **Email the report**, pick one recipient who is you, and click **Send Email**. Your client should open a draft addressed to you.
+- Right-click the project again and choose **Schedule Meeting…**. Pick a meeting type, pick yourself as the only attendee, and click **Open Invite**. Your calendar application should open an event.
+- Send both. Check that they arrive and that the formatting and attachments survived.
 
 ## Troubleshooting
 

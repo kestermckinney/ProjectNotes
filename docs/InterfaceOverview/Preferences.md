@@ -6,8 +6,8 @@ The Project Notes Settings page allows you to configure application-wide setting
 
 **To open the Settings page:**
 
-1. Click the **Settings** icon in the icon rail, or choose **Preferences** from the app menu (the menu icon at the top of the icon rail).
-2. The Settings page opens with a tab list, in order: Preferences, Cloud Sync, Data, View Options, Project Folders, Office 365 Integration, Email, Contacts, and Calendar, File Finder, Email Templates, and Meeting Templates.
+- Click the **Settings** icon in the icon rail, or choose **Preferences** from the app menu (the menu icon at the top of the icon rail).
+- The Settings page opens with a tab list, in order: Preferences, Cloud Sync, Data, View Options, Project Folders, Office 365 Integration, Email, Contacts, and Calendar, File Finder, Email Templates, and Meeting Templates.
 
 ## Related Settings Pages
 
@@ -34,9 +34,9 @@ The **Project Manager** setting, under the **Preferences** section of Settings, 
 
 **To set the Project Manager:**
 
-1. Open **Settings** and find the **Preferences** section.
-2. Click the **Project Manager** drop down.
-3. Select your name from the list of contacts in your database — the setting saves immediately.
+- Open **Settings** and find the **Preferences** section.
+- Click the **Project Manager** drop down.
+- Select your name from the list of contacts in your database — the setting saves immediately.
 
 **Note:** The project manager list is populated from the **Contacts** data in your database. If you don't see your name in the list, add yourself as a contact first (see [Contacts List Page](ContactsListPage.md)).
 
@@ -50,9 +50,9 @@ The **Managing Company** setting, also under the **Preferences** section of Sett
 
 **To set the Managing Company:**
 
-1. Open **Settings** and find the **Preferences** section.
-2. Click the **Managing Company** drop down.
-3. Select your company name from the list of companies in your database — the setting saves immediately.
+- Open **Settings** and find the **Preferences** section.
+- Click the **Managing Company** drop down.
+- Select your company name from the list of companies in your database — the setting saves immediately.
 
 **Note:** The managing company list is populated from the **Companies** data in your database. If you don't see your company in the list, add it as a company first (see [Companies List Page](CompaniesListPage.md)).
 
@@ -136,9 +136,9 @@ The **Data** section imports records from a [Project Notes XML](<../PluginsOverv
 
 **To import from XML:**
 
-1. Open **Settings** and go to the **Data** section.
-2. Click **Import from XML…**.
-3. Choose the `.xml` file and click **Open**.
+- Open **Settings** and go to the **Data** section.
+- Click **Import from XML…**.
+- Choose the `.xml` file and click **Open**.
 
 Export is handled separately, per record — open any project, note, item, contact, or company and use its **Export** button (or **Export XML…** in the [Application Menu](<ApplicationMenu.md>)) to export just that record.
 

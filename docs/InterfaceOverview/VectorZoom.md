@@ -8,15 +8,15 @@ Unlike zooming a picture, UI Zoom is a true vector re-layout: the whole interfac
 
 **To zoom with the keyboard:**
 
-1. Press **Ctrl** and **+** (or **Ctrl** and **=**) to zoom in.
-2. Press **Ctrl** and **-** to zoom out.
-3. Press **Ctrl** and **0** to reset zoom to 100%.
+- Press **Ctrl** and **+** (or **Ctrl** and **=**) to zoom in.
+- Press **Ctrl** and **-** to zoom out.
+- Press **Ctrl** and **0** to reset zoom to 100%.
 
 
 
 **To zoom with the mouse:**
 
-1. Hold **Ctrl** and roll the mouse wheel up to zoom in, or down to zoom out.
+- Hold **Ctrl** and roll the mouse wheel up to zoom in, or down to zoom out.
 
 The same commands are also available from the [Application Menu](<ApplicationMenu.md>)'s **View** group, as a single **−  /  percentage  /  +** row.
 
@@ -28,7 +28,7 @@ The same **View** group row also has a fullscreen button, which hides the window
 
 **To toggle full screen:**
 
-1. Click the fullscreen icon at the right end of the zoom row, or press **F11** (Windows/Linux) / **Control+Command+F** (macOS).
+- Click the fullscreen icon at the right end of the zoom row, or press **F11** (Windows/Linux) / **Control+Command+F** (macOS).
 
 **To leave full screen:** press **Esc**, or use the same button/shortcut again. Esc only ever exits full screen — it won't enter it — and only acts once nothing else on screen (an open dialog, a note's Find and Replace bar) is already using Esc for something of its own.
 

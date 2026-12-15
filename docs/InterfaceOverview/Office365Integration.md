@@ -87,10 +87,10 @@ Project Notes stores the Microsoft refresh token in the operating system's crede
 
 After authentication succeeds:
 
-1. Open **Settings > File Finder**.
-2. Enable **File Finder**.
-3. Enable **Include Office 365 locations**.
-4. Select **Scan Now**.
+- Open **Settings > File Finder**.
+- Enable **File Finder**.
+- Enable **Include Office 365 locations**.
+- Select **Scan Now**.
 
 File Finder enumerates the signed-in user's joined Teams and their channels. A channel is associated with an active project when its name contains the complete project number. It then scans the channel's SharePoint-backed files folder using the classification and folder-exclusion rules from the File Finder page.
 
@@ -110,8 +110,8 @@ See [File Finder](<FileFinder.md>) for discovery, matching, classification setti
 
 After authentication succeeds:
 
-1. Open **Settings > Email, Contacts, and Calendar**.
-2. Set **Integration** to **Microsoft 365 drafts**.
+- Open **Settings > Email, Contacts, and Calendar**.
+- Set **Integration** to **Microsoft 365 drafts**.
 
 Reports then become drafts in your mailbox and meetings become draft events in your calendar, both opened in Outlook on the web for review. Nothing is sent by Project Notes.
 

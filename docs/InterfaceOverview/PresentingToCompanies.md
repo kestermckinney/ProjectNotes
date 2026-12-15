@@ -13,8 +13,8 @@ This document explains how to use the **Show Internal / Budget Items** toggle an
 
 The most effective approach uses both tools together:
 
-1. **Show Internal / Budget Items** — Hide or show internal notes, risks, and sensitive information
-2. **Filter Tool** — Show only data relevant to the specific company
+- **Show Internal / Budget Items** — Hide or show internal notes, risks, and sensitive information
+- **Filter Tool** — Show only data relevant to the specific company
 
 ### Part 1: Marking Sensitive Content as Internal
 
@@ -28,31 +28,31 @@ Some notes and tracker items contain sensitive information meant only for your i
 
 **To mark a meeting note as internal:**
 
-1. Open the meeting note from the [Project Page](<ProjectPage.md>)'s **Notes** tab.
-2. Check the **Internal item** checkbox.
-3. The note will be hidden from the list when **Show Internal / Budget Items** is turned off.
+- Open the meeting note from the [Project Page](<ProjectPage.md>)'s **Notes** tab.
+- Check the **Internal item** checkbox.
+- The note will be hidden from the list when **Show Internal / Budget Items** is turned off.
 
 
 
 **To mark a tracker item as internal:**
 
-1. Open the tracker item from the [Item Tracker Page](<ItemTrackerPage.md>) or [Action Item Detail Page](<ActionItemDetailPage.md>).
-2. Check the **Internal item** checkbox.
-3. The item will be hidden from the list when **Show Internal / Budget Items** is turned off.
+- Open the tracker item from the [Item Tracker Page](<ItemTrackerPage.md>) or [Action Item Detail Page](<ActionItemDetailPage.md>).
+- Check the **Internal item** checkbox.
+- The item will be hidden from the list when **Show Internal / Budget Items** is turned off.
 
 
 
 **To hide all internal content before presenting:**
 
-1. From the app menu, uncheck **Show Internal / Budget Items**.
-2. All notes and tracker items marked as internal are now hidden from the list.
-3. Financial metrics (budget, actual costs, earned value) are also hidden from the Project List and Project Page.
+- From the app menu, uncheck **Show Internal / Budget Items**.
+- All notes and tracker items marked as internal are now hidden from the list.
+- Financial metrics (budget, actual costs, earned value) are also hidden from the Project List and Project Page.
 
 Note: unlike the note or item lists, the **Internal item** checkbox on an open note or item's own page stays visible either way — it's the note/item's presence in the list, and the financial figures, that this toggle controls, not the checkbox itself.
 
 **To show internal content again after presenting:**
 
-1. From the app menu, check **Show Internal / Budget Items**.
+- From the app menu, check **Show Internal / Budget Items**.
 
 ### Part 2: Using the Filter Tool to Show Only a Specific Company's Data
 
@@ -65,11 +65,11 @@ Even with internal items hidden, your screen might still show projects and infor
 
 **To filter projects by company:**
 
-1. From the Project List Page, click **Filter** in the bar above the list (or choose **Filter Data…** from the app menu).
-2. In the Filter Editor, select **Company** from the column list on the left.
-3. In the values panel, click the company you want to show (for example, "Acme Corporation").
-4. Click **Apply**.
-5. The Projects list now shows only projects for the selected company.
+- From the Project List Page, click **Filter** in the bar above the list (or choose **Filter Data…** from the app menu).
+- In the Filter Editor, select **Company** from the column list on the left.
+- In the values panel, click the company you want to show (for example, "Acme Corporation").
+- Click **Apply**.
+- The Projects list now shows only projects for the selected company.
 
 ## Setting Up Your View Before a Company Meeting
 
@@ -77,21 +77,21 @@ Here's a step-by-step workflow to prepare your view before sharing your screen w
 
 **Before the meeting:**
 
-1. Open the Project List Page, or navigate to the specific project you'll be discussing.
-2. Decide which information the company should see.
-3. Use the Filter Tool to show only that company's projects, or open the specific project directly.
-4. Review the visible data to ensure nothing sensitive is showing.
+- Open the Project List Page, or navigate to the specific project you'll be discussing.
+- Decide which information the company should see.
+- Use the Filter Tool to show only that company's projects, or open the specific project directly.
+- Review the visible data to ensure nothing sensitive is showing.
 
 **When the company joins the call:**
 
-1. From the app menu, uncheck **Show Internal / Budget Items** to hide internal notes, risks, and financial metrics.
-2. Your screen now shows only company-appropriate information.
-3. Share your screen with the company.
+- From the app menu, uncheck **Show Internal / Budget Items** to hide internal notes, risks, and financial metrics.
+- Your screen now shows only company-appropriate information.
+- Share your screen with the company.
 
 **After the meeting:**
 
-1. From the app menu, check **Show Internal / Budget Items** to restore the full view.
-2. Clear any active filter by opening the Filter Editor and clicking **Reset all**, then **Apply**.
+- From the app menu, check **Show Internal / Budget Items** to restore the full view.
+- Clear any active filter by opening the Filter Editor and clicking **Reset all**, then **Apply**.
 
 ## Important Notes
 

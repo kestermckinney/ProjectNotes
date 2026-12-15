@@ -4,8 +4,8 @@ The Copy Item action lets you duplicate a risk, issue, or action item without re
 
 **To copy an item:**
 
-1. From the master **Items** list, or from the **Tracker Items** list on a project's own page, right-click the item you want to duplicate (or click its kebab (**⋮**) button).
-2. Choose **Duplicate** from the menu.
+- From the master **Items** list, or from the **Tracker Items** list on a project's own page, right-click the item you want to duplicate (or click its kebab (**⋮**) button).
+- Choose **Duplicate** from the menu.
 
 A new item is created immediately in the same project, and it opens automatically so you can adjust it.
 

@@ -67,7 +67,7 @@ If you need help diagnosing a problem, Project Notes can package your log files 
 
 If a plugin fails silently or produces unexpected results:
 
-1. Open `error.log` (or use the Log Viewer).
-2. Search for your plugin name.
-3. The full traceback will show the file, line number, and exception that caused the problem.
-4. Fix the issue in your plugin, save the file, and the plugin will reload automatically.
+- Open `error.log` (or use the Log Viewer).
+- Search for your plugin name.
+- The full traceback will show the file, line number, and exception that caused the problem.
+- Fix the issue in your plugin, save the file, and the plugin will reload automatically.

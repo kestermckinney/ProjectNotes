@@ -19,8 +19,8 @@ Project Notes also checks again right before handing a draft to your mail applic
 
 ## Sending one meeting note
 
-1. Open the project note, or right-click its row in the project's **Notes** tab.
-2. Choose **Send Notes**.
+- Open the project note, or right-click its row in the project's **Notes** tab.
+- Choose **Send Notes**.
 
 There is no review step. The draft opens in your mail application with the meeting attendees as **To** recipients. If the note has no attendees, the draft opens unaddressed, so add the recipients there.
 
@@ -42,9 +42,9 @@ Create Email Draft dialogs do not display the subject or email body. Project Ema
 
 ## Running a project report
 
-1. Right-click the project, on the Projects list or on its own page.
-2. Choose **Reports**, then **Meeting Notes…**, **Status…** or **Tracker Items…**.
-3. The **Run report** dialog opens and starts preparing.
+- Right-click the project, on the Projects list or on its own page.
+- Choose **Reports**, then **Meeting Notes…**, **Status…** or **Tracker Items…**.
+- The **Run report** dialog opens and starts preparing.
 
 ### Which report
 

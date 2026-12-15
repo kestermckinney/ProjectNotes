@@ -4,13 +4,13 @@ The **MS Office Templates** plugin (Windows) creates documents from Word, Excel 
 
 ## Creating a document
 
-Each template you configure adds a command to the right-click menu of one kind of record, such as projects or tracker items. Choose it, and MS Office Templates:
+Each template you configure adds a command to the right-click menu of one kind of record, such as projects or tracker items. When you choose it, MS Office Templates works through these steps in order:
 
-1. opens the template in Word, Excel, PowerPoint or MS Project, out of sight;
-2. asks for any values the template needs typed in, such as a change request number;
-3. fills in the placeholders from the record and its project;
-4. saves the result in the project's folder and adds it to the project's **Files & Folders**;
-5. opens the new document.
+- Opens the template in Word, Excel, PowerPoint or MS Project, out of sight.
+- Asks for any values the template needs typed in, such as a change request number.
+- Fills in the placeholders from the record and its project.
+- Saves the result in the project's folder and adds it to the project's **Files & Folders**.
+- Opens the new document.
 
 A document that already exists is never overwritten. You are asked whether to open it instead. When the project has no folder set on the [Project Page](<../InterfaceOverview/ProjectPage.md>) **Files & Folders** tab, or the record has no project at all, you choose where to save.
 

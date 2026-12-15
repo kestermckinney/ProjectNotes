@@ -6,11 +6,11 @@ Moving a Tracker/Action Item reassigns it to a different project and, optionally
 
 **To move an item with Move To…:**
 
-1. From the master **Items** list, the **Tracker Items** list on a project's own page, or the [Action Item Detail Page](<ActionItemDetailPage.md>), right-click the item (or click its kebab **⋮** button).
-2. Choose **Move To…**.
-3. Choose the destination **Project**. Choosing a different project resets the **Meeting** choice, since meetings are specific to one project.
-4. Choose a **Meeting** to link the item to, or leave it as **No meeting**.
-5. Review any renumber or team-membership notes shown below the fields (see below), then click **Move**.
+- From the master **Items** list, the **Tracker Items** list on a project's own page, or the [Action Item Detail Page](<ActionItemDetailPage.md>), right-click the item (or click its kebab **⋮** button).
+- Choose **Move To…**.
+- Choose the destination **Project**. Choosing a different project resets the **Meeting** choice, since meetings are specific to one project.
+- Choose a **Meeting** to link the item to, or leave it as **No meeting**.
+- Review any renumber or team-membership notes shown below the fields (see below), then click **Move**.
 
 Nothing changes until you click **Move** — closing the dialog any other way leaves the item where it was.
 
@@ -18,8 +18,8 @@ Nothing changes until you click **Move** — closing the dialog any other way le
 
 **To move an item by dragging:**
 
-1. In the project sidebar, drag the item's row onto the project you want to move it to.
-2. If the move needs your attention (see below), a confirmation dialog appears — review it and click **Move**. Otherwise the move happens immediately.
+- In the project sidebar, drag the item's row onto the project you want to move it to.
+- If the move needs your attention (see below), a confirmation dialog appears — review it and click **Move**. Otherwise the move happens immediately.
 
 Dragging has no meeting-picker step: if the item is linked to a meeting, that link is simply cleared, since meetings belong to a single project and can't follow the item to a new one. Use **Move To…** instead if you want to link the item to a meeting on the destination project.
 

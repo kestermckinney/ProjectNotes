@@ -113,10 +113,10 @@ Project Notes runs a background sync process on a short interval while the appli
 
 Each sync cycle:
 
-1. Checks for local records created, modified, or deleted since the last sync
-2. Pushes those changes to Project Notes Pro hosting
-3. Pulls any changes made on your other devices
-4. Merges remote changes into the local database
+- Checks for local records created, modified, or deleted since the last sync
+- Pushes those changes to Project Notes Pro hosting
+- Pulls any changes made on your other devices
+- Merges remote changes into the local database
 
 No manual action is needed for routine sync — it runs continuously in the background.
 

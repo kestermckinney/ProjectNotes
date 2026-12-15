@@ -8,20 +8,20 @@ To navigate to the Companies List Page, click the **Companies** icon in the icon
 
 **To create a new company:**
 
-1. Click **+ New** in the bar above the list, or choose **New Record** from the app menu (the menu icon at the top of the icon rail).
-2. Type in the Name — the change saves automatically.
+- Click **+ New** in the bar above the list, or choose **New Record** from the app menu (the menu icon at the top of the icon rail).
+- Type in the Name — the change saves automatically.
 
 
 
 **To delete a company:**
 
-1. Right-click the company's card (or click its **⋮** button) to open its menu.
-2. Choose **Delete**.
-3. Click **Yes** to confirm the deletion. Note: You may not be able to delete the company if it is associated with other project information. In this case, clicking **Yes** opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
+- Right-click the company's card (or click its **⋮** button) to open its menu.
+- Choose **Delete**.
+- Click **Yes** to confirm the deletion. Note: You may not be able to delete the company if it is associated with other project information. In this case, clicking **Yes** opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
 
 
 
 **To edit a company:**
 
-1. Click the company's card to open it.
-2. Type in the new **Company Name** — the change saves automatically.
+- Click the company's card to open it.
+- Type in the new **Company Name** — the change saves automatically.

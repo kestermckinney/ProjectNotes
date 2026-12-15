@@ -4,22 +4,22 @@ The Project List Page shows every project as a card. Click a **Projects** icon i
 
 **To add a project:**
 
-1. Click **+ New** in the bar above the list, or choose **New Record** from the app menu (the menu icon at the top of the icon rail).
-2. A new project opens immediately with a default number and name surrounded by brackets. Edit the fields — changes save automatically.
+- Click **+ New** in the bar above the list, or choose **New Record** from the app menu (the menu icon at the top of the icon rail).
+- A new project opens immediately with a default number and name surrounded by brackets. Edit the fields — changes save automatically.
 
 
 
 **To delete a project:**
 
-1. Right-click the project's card (or click its **⋮** button) to open its menu.
-2. Choose **Delete**.
-3. Click **Yes** to delete the project. If related items are found, Project Notes searches the database for related project information and opens the Search Page instead — you cannot delete a project that still has related records.
+- Right-click the project's card (or click its **⋮** button) to open its menu.
+- Choose **Delete**.
+- Click **Yes** to delete the project. If related items are found, Project Notes searches the database for related project information and opens the Search Page instead — you cannot delete a project that still has related records.
 
 
 
 **To view closed projects:**
 
-1. From the app menu, check **Show Closed Projects** (or turn on **Show closed projects** in Settings — see [Preferences](<Preferences.md>)).
+- From the app menu, check **Show Closed Projects** (or turn on **Show closed projects** in Settings — see [Preferences](<Preferences.md>)).
 
 ## Viewing Your Entire Project Portfolio
 
@@ -50,4 +50,4 @@ The Project List Page also provides in-depth earned value metrics based on the c
 
 **To hide earned value metrics:**
 
-1. From the app menu, uncheck **Show Internal / Budget Items** (or use the **Show Internal** toggle at the top of this page). Note: this will also hide **Notes** and **Item Tracker** items marked as **Internal**.
+- From the app menu, uncheck **Show Internal / Budget Items** (or use the **Show Internal** toggle at the top of this page). Note: this will also hide **Notes** and **Item Tracker** items marked as **Internal**.

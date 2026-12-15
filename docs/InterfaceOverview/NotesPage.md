@@ -10,7 +10,7 @@ The **Notes** tab on a project's [Project Page](<ProjectPage.md>) lists all of t
 
 **To open meeting notes:**
 
-1. From the **Notes** tab, click the meeting's card.
+- From the **Notes** tab, click the meeting's card.
 
 The open note fills the window, so a badge at the top left names the project the meeting belongs to. Click the badge to jump straight back to that project's [Project Page](<ProjectPage.md>).
 
@@ -22,11 +22,11 @@ When you create a new meeting, the current date is automatically populated and a
 
 **To create new meeting notes:**
 
-1. From the **Notes** tab, click **+ Add Note**. The note opens immediately.
-2. Type in the **Title**.
-3. Type in the **Date**.
-4. Check **Internal item** if the meeting notes are not intended for company reports.
-5. Type meeting minutes in the note body — use the formatting toolbar above it for bold, lists, and other rich text.
+- From the **Notes** tab, click **+ Add Note**. The note opens immediately.
+- Type in the **Title**.
+- Type in the **Date**.
+- Check **Internal item** if the meeting notes are not intended for company reports.
+- Type meeting minutes in the note body — use the formatting toolbar above it for bold, lists, and other rich text.
 
 Pressing **Tab** in the note body types a tab character rather than moving to the next field. Press **Ctrl+Tab** to move on (**Control+Tab** on macOS), or **Shift+Tab** to go back. The email and meeting template editors in Preferences work the same way.
 
@@ -40,24 +40,24 @@ The **Action Items** panel sits next to **Attendees**, below the note body. Each
 
 **To assign an action item:**
 
-1. From the note, click **+ Add** in the **Action Items** panel. A new item appears in the list.
-2. Type the **Item Name** in the always-editable name field.
-3. Click the pencil icon to expand the row, then choose the **Assigned To** team member.
-4. Choose the **Date Due**, if needed.
+- From the note, click **+ Add** in the **Action Items** panel. A new item appears in the list.
+- Type the **Item Name** in the always-editable name field.
+- Click the pencil icon to expand the row, then choose the **Assigned To** team member.
+- Choose the **Date Due**, if needed.
 
 
 
 **To delete an Action Item:**
 
-1. Click the **×** button on the action item row. Note: You may not be able to delete the item if it is associated with other project information. In this case Project Notes opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
+- Click the **×** button on the action item row. Note: You may not be able to delete the item if it is associated with other project information. In this case Project Notes opens the Search Page — see [Search Page](<SearchPage.md>) for how to work with search results.
 
 
 
 **To edit an action item:**
 
-1. Click the pencil icon on the action item row to expand it.
-2. Update **Type**, **Priority**, **Status**, **Assigned To**, **Identified By**, dates, or **Description**.
-3. Click the expand icon again (now showing a collapse arrow) to close the row — all fields have already been saved.
+- Click the pencil icon on the action item row to expand it.
+- Update **Type**, **Priority**, **Status**, **Assigned To**, **Identified By**, dates, or **Description**.
+- Click the expand icon again (now showing a collapse arrow) to close the row — all fields have already been saved.
 
 To reassign an item to a different project or meeting instead of editing it in place, see [Moving Items](<MovingItems.md>).
 
@@ -69,14 +69,14 @@ It is important to record who attended a meeting to make sure the team is commun
 
 **To add a meeting attendee:**
 
-1. From the note, click **Add** in the **Attendees** panel.
-2. Search for and click the team member who attended. Only contacts already on the project's team (see [Project Page](<ProjectPage.md>)) appear in this list.
+- From the note, click **Add** in the **Attendees** panel.
+- Search for and click the team member who attended. Only contacts already on the project's team (see [Project Page](<ProjectPage.md>)) appear in this list.
 
 
 
 **To delete an attendee:**
 
-1. Click the **×** button on the attendee row.
+- Click the **×** button on the attendee row.
 
 ## Emailing the Notes
 

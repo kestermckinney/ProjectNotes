@@ -4,9 +4,9 @@
 
 ## Adding a team member
 
-1. Open the project and go to its **Team** tab.
-2. Right-click any team member and choose **Team Member Quick Add**.
-3. Enter the person's details:
+- Open the project and go to its **Team** tab.
+- Right-click any team member and choose **Team Member Quick Add**.
+- Enter the person's details:
 
 | Field | Description |
 | :--- | :--- |
@@ -16,7 +16,7 @@
 | **Company** | Pick an existing company, or type a new one under **Or a new company**. |
 | **Role** | The person's role on this project. |
 
-4. Choose **Add**.
+- Choose **Add**.
 
 The contact, a new company if you typed one, and the team row are saved together, so a problem with one leaves none of them half-added. The person appears on the **Team** tab and in the Contacts list right away.
 
