@@ -12,6 +12,7 @@
 #include "QLogger.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
@@ -23,6 +24,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QRandomGenerator>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QThread>
@@ -1058,11 +1060,45 @@ void PluginRuntime::fetch(const QString& urlText, const QVariantMap& options, Re
     });
 }
 
+namespace {
+
+// Sets the given query parameters on url, replacing any it already has. The
+// rest of its query is kept exactly as the plugin encoded it.
+QUrl withQueryItems(const QUrl& url, const QList<QPair<QString, QString>>& items)
+{
+    QStringList kept;
+    const QString query = url.query(QUrl::FullyEncoded);
+    for (const QString& pair : query.split(QLatin1Char('&'), Qt::SkipEmptyParts)) {
+        const QString key = QUrl::fromPercentEncoding(pair.section(QLatin1Char('='), 0, 0).toUtf8());
+        bool replaced = false;
+        for (const auto& item : items)
+            replaced |= item.first == key;
+        if (!replaced)
+            kept << pair;
+    }
+    for (const auto& item : items)
+        kept << QString::fromLatin1(QUrl::toPercentEncoding(item.first) + '=' + QUrl::toPercentEncoding(item.second));
+    QUrl result = url;
+    result.setQuery(kept.join(QLatin1Char('&')), QUrl::StrictMode);
+    return result;
+}
+
+QString base64Url(const QByteArray& bytes)
+{
+    return QString::fromLatin1(bytes.toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+}
+
+} // namespace
+
 // Opens the sign-in page in the browser and waits for its redirect to a
 // loopback address. The plugin exchanges the returned code itself (http.fetch).
+// A redirectUri of http://127.0.0.1/... without a port listens on a free
+// port and writes the full redirect URI into the url's redirect_uri. With
+// pkce, a code verifier is made here and its S256 challenge added to the url;
+// the plugin sends the verifier back with the code.
 void PluginRuntime::browserSignIn(const QVariantMap& options, Reply reply)
 {
-    const QUrl url(options.value(QStringLiteral("url")).toString());
+    QUrl url(options.value(QStringLiteral("url")).toString());
     if (!url.isValid() || (url.scheme() != QLatin1String("https") && url.scheme() != QLatin1String("http"))) {
         reply({}, PluginError::make(QStringLiteral("validation-failed"), QStringLiteral("browserSignIn() needs an http or https url.")));
         return;
@@ -1089,9 +1125,29 @@ void PluginRuntime::browserSignIn(const QVariantMap& options, Reply reply)
         return;
     }
     m_signIn = redirect;
-    connect(redirect, &LoopbackRedirect::received, this, [redirect, reply](const QUrl& callback) {
+    const QUrl actualRedirect = redirect->redirectUri();
+    QList<QPair<QString, QString>> items;
+    if (QUrl(options.value(QStringLiteral("redirectUri")).toString()).port() <= 0)
+        items.append({QStringLiteral("redirect_uri"), actualRedirect.toString(QUrl::FullyEncoded)});
+    QString verifier;
+    if (options.value(QStringLiteral("pkce")).toBool()) {
+        // RFC 7636: 32 random octets give a 43-character verifier.
+        QByteArray random(32, Qt::Uninitialized);
+        QRandomGenerator::system()->fillRange(reinterpret_cast<quint32*>(random.data()), random.size() / int(sizeof(quint32)));
+        verifier = base64Url(random);
+        items.append({QStringLiteral("code_challenge"),
+                      base64Url(QCryptographicHash::hash(verifier.toLatin1(), QCryptographicHash::Sha256))});
+        items.append({QStringLiteral("code_challenge_method"), QStringLiteral("S256")});
+    }
+    if (!items.isEmpty())
+        url = withQueryItems(url, items);
+    connect(redirect, &LoopbackRedirect::received, this, [redirect, reply, actualRedirect, verifier](const QUrl& callback) {
         redirect->deleteLater();
-        reply(QVariantMap{{QStringLiteral("url"), callback.toString(QUrl::FullyEncoded)}}, {});
+        QVariantMap result{{QStringLiteral("url"), callback.toString(QUrl::FullyEncoded)},
+                           {QStringLiteral("redirectUri"), actualRedirect.toString(QUrl::FullyEncoded)}};
+        if (!verifier.isEmpty())
+            result.insert(QStringLiteral("codeVerifier"), verifier);
+        reply(result, {});
     });
     connect(redirect, &LoopbackRedirect::failed, this, [redirect, reply](const QString& message) {
         redirect->deleteLater();

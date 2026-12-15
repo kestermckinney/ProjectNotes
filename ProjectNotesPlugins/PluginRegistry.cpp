@@ -19,6 +19,7 @@
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QVersionNumber>
 
 #include <private/qzipreader_p.h>
 
@@ -158,7 +159,7 @@ void PluginRegistry::discover()
             info.folder = QDir(folder).absolutePath();
             info.bundled = bundled;
             QString error;
-            info.valid = PluginManifest::load(folder, &info.manifest, &error);
+            info.valid = loadManifest(folder, &info.manifest, &error);
             info.loadError = error;
             info.manifest.bundled = bundled;
             if (info.manifest.id.isEmpty())
@@ -186,6 +187,26 @@ void PluginRegistry::discover()
 
     for (const PluginInfo& info : std::as_const(m_plugins))
         watchPlugin(info);
+}
+
+bool PluginRegistry::loadManifest(const QString& folder, PluginManifest* manifest, QString* error) const
+{
+    if (!PluginManifest::load(folder, manifest, error))
+        return false;
+    const QString wanted = manifest->minAppVersion.trimmed();
+    if (wanted.isEmpty() || m_appVersion.isEmpty())
+        return true;
+    const QVersionNumber required = QVersionNumber::fromString(wanted);
+    if (required.isNull()) {
+        *error = QStringLiteral("\"minAppVersion\" must be a version number such as 6.5.5 (found \"%1\").").arg(wanted);
+        return false;
+    }
+    if (QVersionNumber::fromString(m_appVersion) < required) {
+        *error = QStringLiteral("%1 %2 needs Project Notes %3 or later; this is %4. Update Project Notes to use it.")
+                     .arg(manifest->name, manifest->version, required.toString(), m_appVersion);
+        return false;
+    }
+    return true;
 }
 
 void PluginRegistry::watchPlugin(const PluginInfo& info)
@@ -338,7 +359,7 @@ void PluginRegistry::reload(const QString& id)
 
     PluginInfo info = *it;
     QString error;
-    info.valid = PluginManifest::load(info.folder, &info.manifest, &error);
+    info.valid = loadManifest(info.folder, &info.manifest, &error);
     info.loadError = error;
     info.manifest.bundled = info.bundled;
     if (info.manifest.id.isEmpty())
@@ -555,7 +576,7 @@ bool PluginRegistry::inspectPackage(const QString& path, PluginManifest* manifes
         if (!extractPackage(path, &folder, error))
             return false;
     }
-    return PluginManifest::load(folder, manifest, error);
+    return loadManifest(folder, manifest, error);
 }
 
 bool PluginRegistry::install(const QString& path, QString* installedId, QString* error)
@@ -572,7 +593,7 @@ bool PluginRegistry::install(const QString& path, QString* installedId, QString*
             return false;
     }
     PluginManifest manifest;
-    if (!PluginManifest::load(folder, &manifest, error))
+    if (!loadManifest(folder, &manifest, error))
         return false;
 
     const QString target = QDir(m_paths.user).filePath(manifest.id);

@@ -7,6 +7,7 @@
 #include <QPointer>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QUrlQuery>
 
 namespace PN::Plugins {
 
@@ -14,14 +15,24 @@ namespace {
 
 // The page the browser shows once it has come back to Project Notes.
 // serviceName (already HTML-escaped) names the service in the subtitle and
-// message; without one the page just says the sign-in finished.
-QByteArray donePage(const QString& serviceName)
+// message; without one the page just says the sign-in finished. failure
+// (already HTML-escaped) is the sign-in server's error, when it sent one.
+QByteArray donePage(const QString& serviceName, const QString& failure)
 {
     const QString subtitle = serviceName.isEmpty() ? QStringLiteral("Sign-in")
                                                    : serviceName + QStringLiteral(" Integration");
-    const QString message = serviceName.isEmpty()
+    const bool failed = !failure.isEmpty();
+    const QString message = failed
+        ? QStringLiteral("The sign-in did not succeed: %1").arg(failure)
+        : serviceName.isEmpty()
         ? QStringLiteral("You are now signed in.")
         : QStringLiteral("You are now authenticated with %1.").arg(serviceName);
+    const QString heading = failed ? QStringLiteral("Login Failed") : QStringLiteral("Login Successful");
+    const QString badge = failed ? QStringLiteral("#e74c3c, #c0392b") : QStringLiteral("#2ecc71, #27ae60");
+    const QString glow = failed ? QStringLiteral("231,76,60") : QStringLiteral("46,204,113");
+    const QString mark = failed
+        ? QStringLiteral(R"(<line x1="9" y1="9" x2="23" y2="23" stroke="white" stroke-width="3" stroke-linecap="round"/><line x1="23" y1="9" x2="9" y2="23" stroke="white" stroke-width="3" stroke-linecap="round"/>)")
+        : QStringLiteral(R"(<polyline points="6,17 13,24 26,9" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>)");
     QString page = QStringLiteral(R"PAGE(<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,13 +72,13 @@ QByteArray donePage(const QString& serviceName)
   .check-circle {
     width: 64px;
     height: 64px;
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    background: linear-gradient(135deg, %3);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 24px;
-    box-shadow: 0 4px 16px rgba(46,204,113,0.4);
+    box-shadow: 0 4px 16px rgba(%4,0.4);
     animation: pop 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
   }
   @keyframes pop {
@@ -96,17 +107,17 @@ QByteArray donePage(const QString& serviceName)
   <div class="app-sub">%1</div>
   <div class="check-circle">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <polyline points="6,17 13,24 26,9" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      %5
     </svg>
   </div>
-  <h1>Login Successful</h1>
+  <h1>%6</h1>
   <p>%2<br>You can close this window and return to Project Notes.</p>
   <hr class="divider">
   <div class="footer">This window was opened automatically by Project Notes.</div>
 </div>
 </body>
 </html>)PAGE");
-    return page.arg(subtitle, message).toUtf8();
+    return page.arg(subtitle, message, badge, glow, mark, heading).toUtf8();
 }
 
 } // namespace
@@ -131,9 +142,12 @@ LoopbackRedirect::~LoopbackRedirect()
 bool LoopbackRedirect::validRedirectUri(const QUrl& uri, QString* error)
 {
     const QString host = uri.host().toLower();
+    // Without a port only the IP literal is allowed: a sign-in server that
+    // accepts any port matches it against 127.0.0.1, never "localhost".
+    const bool anyPort = host == QLatin1String("127.0.0.1") && uri.port() <= 0;
     if (!uri.isValid() || uri.scheme() != QLatin1String("http")
-        || (host != QLatin1String("localhost") && host != QLatin1String("127.0.0.1")) || uri.port() <= 0) {
-        *error = QStringLiteral("redirectUri must be http://localhost:<port>/... or http://127.0.0.1:<port>/...");
+        || (host != QLatin1String("localhost") && host != QLatin1String("127.0.0.1")) || (uri.port() <= 0 && !anyPort)) {
+        *error = QStringLiteral("redirectUri must be http://127.0.0.1/..., http://127.0.0.1:<port>/... or http://localhost:<port>/...");
         return false;
     }
     return true;
@@ -144,7 +158,7 @@ bool LoopbackRedirect::start(const QUrl& redirectUri, int timeoutMs, QString* er
     if (!validRedirectUri(redirectUri, error))
         return false;
     m_redirectUri = redirectUri;
-    const quint16 port = quint16(redirectUri.port());
+    const quint16 port = quint16(qMax(0, redirectUri.port()));
     // "localhost" can resolve to either loopback address, so listen on both.
     const QList<QHostAddress> addresses = redirectUri.host() == QLatin1String("127.0.0.1")
         ? QList<QHostAddress>{QHostAddress(QHostAddress::LocalHost)}
@@ -164,6 +178,8 @@ bool LoopbackRedirect::start(const QUrl& redirectUri, int timeoutMs, QString* er
         *error = QStringLiteral("Could not listen on port %1 for the sign-in: %2").arg(port).arg(lastError);
         return false;
     }
+    if (port == 0)
+        m_redirectUri.setPort(m_servers.first()->serverPort());
     m_timeout.start(qMax(1000, timeoutMs));
     return true;
 }
@@ -199,7 +215,11 @@ void LoopbackRedirect::handleConnection(QTcpServer* server)
                 s->disconnectFromHost();
                 return;
             }
-            const QByteArray page = donePage(m_serviceName.toHtmlEscaped());
+            const QUrlQuery returned(target);
+            QString failure = returned.queryItemValue(QStringLiteral("error_description"), QUrl::FullyDecoded);
+            if (failure.isEmpty())
+                failure = returned.queryItemValue(QStringLiteral("error"), QUrl::FullyDecoded);
+            const QByteArray page = donePage(m_serviceName.toHtmlEscaped(), failure.replace(QLatin1Char('+'), QLatin1Char(' ')).toHtmlEscaped());
             s->write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nContent-Length: "
                      + QByteArray::number(page.size()) + "\r\n\r\n" + page);
             s->disconnectFromHost();

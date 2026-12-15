@@ -325,7 +325,10 @@ declare module "projectnotes" {
     };
     // Needs the "auth.browser" permission; the url's host must be in "http".
     export const auth: {
-        browserSignIn(options: { url: string; redirectUri: string; timeoutSeconds?: number; serviceName?: string }): Promise<{ url: string }>;
+        /** redirectUri "http://127.0.0.1/callback" (no port) listens on a free port and sets redirect_uri in url.
+         *  pkce: true adds an S256 code_challenge to url and returns the codeVerifier to send with the code. */
+        browserSignIn(options: { url: string; redirectUri: string; pkce?: boolean; timeoutSeconds?: number; serviceName?: string }):
+            Promise<{ url: string; redirectUri: string; codeVerifier?: string }>;
     };
     export interface Timer { cancel(): void; }
     export const timers: {

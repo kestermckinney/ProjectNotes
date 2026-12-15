@@ -115,6 +115,9 @@ signals:
     void pluginError(const QString& id, const QString& message);
 
 private:
+    // PluginManifest::load, then refuses a plugin whose minAppVersion is newer
+    // than this version of Project Notes.
+    bool loadManifest(const QString& folder, PluginManifest* manifest, QString* error) const;
     void discover();
     void startPlugin(const QString& id);
     void stopPlugin(const QString& id);

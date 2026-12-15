@@ -18,6 +18,9 @@ Open **Settings > IFS Cloud**.
 | :--- | :--- | :--- |
 | **IFS Cloud address** | `https://ifs.cornerstonecontrols.com` | The base address of your IFS Cloud system. |
 | **Sign-in realm** | `cciprod` | The Keycloak realm used for sign-in. |
+| **Sign-in client** | `CCI_ProjectNotes` | The IAM client set up for Project Notes in IFS. Each realm needs its own, so change it when you point the plugin at another realm. |
+| **Identity provider hint** | `AzureIDP` | Sends you straight to the Microsoft sign-in instead of the IFS sign-in page. Clear it to see the IFS page, for example on a realm whose identity provider has another name. |
+| **Ask for offline access** | off | Leave off. IFS refuses the sign-in unless an administrator gave the client offline access. |
 | **Keep tracker items in step with IFS ISSUES tasks** | off | Syncs tracker items with the tasks of each project's ISSUES activity. |
 | **Report server** | `indvifsbi05` | The SSRS report server's host name. |
 | **Domain user**, **Domain password** | none | The Windows account used for the report server. The password is moved to your system's credential store when you save. |
@@ -28,7 +31,25 @@ The plugin may reach only the hosts listed in its manifest. If your IFS address 
 
 ## Signing in
 
-The first time the plugin needs IFS, your browser opens the IFS sign-in page. Afterwards the token is kept in your system's credential store and refreshed without the browser. If you don't finish signing in, the plugin waits an hour before opening the browser again. Your IFS user is found from the account you sign in with.
+The first time the plugin needs IFS, your browser opens and takes you to the Microsoft sign-in. Once you're through, it shows **Login Successful** and you can close it. If IFS turns the sign-in down, the page says **Login Failed** and gives the reason. Your IFS user is found from the account you sign in with.
+
+The sign-in is kept in your system's credential store. IFS ends it after two hours without use, so while Project Notes is open the plugin renews it every 30 minutes and you stay signed in for the working day. IFS still ends every sign-in after a fixed maximum. When that happens Project Notes tells you once, and the next time it needs IFS the browser opens again.
+
+If you don't finish signing in, the plugin waits an hour before opening the browser again.
+
+**Plugins · Utilities > Sign Out of IFS** removes the saved sign-in and asks IFS to cancel it. The next IFS task opens the browser.
+
+After upgrading from a version before 2.4, you sign in once more. Earlier versions used a sign-in client shared with other applications, and their saved sign-in is not reused.
+
+### For IFS administrators
+
+The plugin needs its own IAM client in each realm, created under **IAM Client Mapping**:
+
+- A public client (no secret) with the standard flow and PKCE method `S256`.
+- Redirect URI `http://127.0.0.1/callback`, with no port. The plugin listens on a port Windows picks and Keycloak accepts any port on the loopback address.
+- Direct access grants off.
+
+The client ID goes in **Sign-in client**. The plugin asks only for the `openid` scope.
 
 ## Importing projects
 

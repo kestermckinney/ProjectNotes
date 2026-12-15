@@ -4,10 +4,12 @@
 // plugins/includes/ifs_tools.py. Ships separately from Project Notes.
 import { log, secrets, settings, shortcuts, timers, ui } from "projectnotes";
 import { hasSettings, importProjects, syncActivityTasks, syncTrackerItems } from "./ifs.mjs";
-import { ifsUrl, reset, trace } from "./sso.mjs";
+import { DEFAULT_CLIENT_ID, DEFAULT_IDP_HINT, ifsUrl, reset, signOut, stopKeepAlive, trace } from "./sso.mjs";
 import { generateStatusReport, generateTrackerReport } from "./ssrs.mjs";
 
 const SYNC_MINUTES = 3;
+// Settings that pick the sign-in server or client. A change signs in afresh.
+const SIGN_IN_KEYS = ["URL", "Realm", "ClientId", "IdpHint", "OfflineAccess"];
 
 // Shortcut menus that open IFS pages and SSRS reports for the record you
 // right-click. They live in My Shortcuts: on start this plugin adds each one it
@@ -101,10 +103,14 @@ function offerShortcuts() {
 }
 
 // The Python plugin filled in the IFS address and the report server on first
-// load. A value the user cleared stays that way.
+// load. A value the user cleared stays that way: an empty identity provider
+// hint shows the Keycloak sign-in page (MIGR), and an empty client falls back
+// to the default.
 function seedDefaults() {
     if (settings.get("URL") === null) settings.set("URL", "https://ifs.cornerstonecontrols.com");
     if (settings.get("ReportServer") === null) settings.set("ReportServer", "indvifsbi05");
+    if (settings.get("ClientId") === null) settings.set("ClientId", DEFAULT_CLIENT_ID);
+    if (settings.get("IdpHint") === null) settings.set("IdpHint", DEFAULT_IDP_HINT);
 }
 
 // The domain password belongs in the credential store, not in settings.
@@ -174,7 +180,7 @@ export function* onStart() {
 
 export function* onSettingsChanged(keys) {
     yield movePasswordToSecrets();
-    if (!keys || keys.indexOf("URL") >= 0 || keys.indexOf("Realm") >= 0) reset();
+    if (!keys || SIGN_IN_KEYS.some(function (key) { return keys.indexOf(key) >= 0; })) reset();
     offerShortcuts();
     schedule();
 }
@@ -182,6 +188,12 @@ export function* onSettingsChanged(keys) {
 export function onStop() {
     stopped = true;
     if (timer) timer.cancel();
+    stopKeepAlive();
+}
+
+function* signOutNow() {
+    const had = yield signOut();
+    ui.notify(had ? "Signed out of IFS Cloud." : "You were not signed in to IFS Cloud.", { kind: had ? "success" : "info" });
 }
 
 export function* onMenu(menuId, context) {
@@ -189,6 +201,7 @@ export function* onMenu(menuId, context) {
           + ", record " + (context.record ? "loaded" : "MISSING") + ", parameter " + (context.parameter || "(none)"));
     try {
         if (menuId === "import") yield importNow();
+        else if (menuId === "sign-out") yield signOutNow();
         else if (menuId === "status-report") yield generateStatusReport(context);
         else if (menuId === "tracker-report") yield generateTrackerReport(context);
         trace("menu", menuId + " finished");

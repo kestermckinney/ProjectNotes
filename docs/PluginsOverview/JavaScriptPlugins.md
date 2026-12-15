@@ -73,6 +73,7 @@ Plain promise chains (`.then()`) work everywhere too. `Promise.prototype.finally
 | `id` | Unique id, letters, digits, dots, dashes and underscores. Reverse-DNS style is recommended. |
 | `name`, `version`, `description`, `author`, `homepage` | Shown in Settings > Plugins. |
 | `apiVersion` | Must be `1`. |
+| `minAppVersion` | Optional. The oldest Project Notes version the plugin works with, such as `"6.5.5"`. Older versions list the plugin in Settings > Plugins with the reason and don't start it, and they refuse to install it. |
 | `main` | The entry module inside the folder. |
 | `platforms` | Optional list of `windows`, `macos`, `linux`. A plugin is listed but not started on other platforms. |
 | `permissions` | What the plugin may do. See [Permissions](#permissions). |
@@ -253,7 +254,7 @@ A `contributes.settings` entry adds a section to Settings. With a `schema`, Proj
 | `contacts` | `pick()` opens the contact picker; `syncNow()`, `sources()`, `toVCard()`, `fromVCard()`. |
 | `office365` | `graph()` calls Microsoft Graph with the user's Office 365 sign-in; `graphPages()` follows paging links. |
 | `http` | `fetch()` to the hosts listed in the manifest, with basic or bearer authentication. |
-| `auth` | `browserSignIn()` opens a sign-in page in the browser and returns the redirect to a `localhost` address, for OAuth sign-ins to services other than Office 365. |
+| `auth` | `browserSignIn()` opens a sign-in page in the browser and returns the redirect to a loopback address, for OAuth sign-ins to services other than Office 365. |
 | `files` | Files inside the plugin folder (read only), its data folder, folders the user picked, and local project folders from `app.projectFolder()` or `projectFiles.location()`. |
 | `projectFiles` | The project's primary project folder, local or Microsoft Teams (see [Saving into the project folder](#saving-into-the-project-folder)). Needs `files`. |
 | `storage`, `settings`, `secrets` | Private files, settings, and credentials kept in the operating system's credential store. |
@@ -291,16 +292,24 @@ Reading a member asks the object for a property and falls back to calling it as 
 Services that sign in with OAuth in a browser, such as Keycloak, use `auth.browserSignIn()`. Project Notes opens the page, listens on the loopback address in `redirectUri` until the browser comes back, and returns that URL. The plugin then exchanges the code for a token with `http.fetch()`:
 
 ```js
-const { url } = yield auth.browserSignIn({
-    url: authorizeUrl + "?response_type=code&client_id=app&redirect_uri=" + encodeURIComponent(redirect) + "&state=" + state,
-    redirectUri: redirect,            // "http://localhost:8080/callback"
+const result = yield auth.browserSignIn({
+    url: authorizeUrl + "?response_type=code&client_id=app&scope=openid&state=" + state,
+    redirectUri: "http://127.0.0.1/callback",   // no port: Project Notes picks a free one
+    pkce: true,                       // adds an S256 code_challenge to url
     timeoutSeconds: 120,
     serviceName: "Keycloak",          // optional; named on the "Login Successful" page
 });
-const code = /[?&]code=([^&]+)/.exec(url)[1];
+// result.url          the callback, e.g. http://127.0.0.1:53188/callback?code=...&state=...
+// result.redirectUri  http://127.0.0.1:53188/callback, to send with the code
+// result.codeVerifier send as code_verifier with the code
 ```
 
-The page's host must be in the manifest's `http` array, and `redirectUri` must be `http://localhost:<port>` or `http://127.0.0.1:<port>`. Check the `state` you sent against the one that comes back.
+The page's host must be in the manifest's `http` array. `redirectUri` is one of:
+
+- `http://127.0.0.1/<path>` with no port. Project Notes listens on a port the system picks and sets `redirect_uri` in `url` to the full address (RFC 8252). The sign-in server must accept any port on `127.0.0.1`. Keycloak does for a redirect URI registered without a port.
+- `http://127.0.0.1:<port>/<path>` or `http://localhost:<port>/<path>`, a fixed port. Put it in `url` yourself. The sign-in fails if another program holds that port.
+
+With `pkce: true`, Project Notes makes the code verifier from the system's secure random source and sets `code_challenge` and `code_challenge_method=S256` in `url`. Check the `state` you sent against the one that comes back. A callback with `error=` still resolves, so read it; the browser shows "Login Failed" with the server's message.
 
 ## Permissions
 

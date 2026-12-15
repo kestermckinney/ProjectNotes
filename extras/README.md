@@ -22,6 +22,6 @@ Both scripts check the `.mjs` files' syntax when `node` is on the PATH and skip 
 
 The manifest's `http` array lists the IFS Cloud host and the report server. Add your own hosts there before packing if they differ; Project Notes asks the user to approve the plugin again whenever that list changes.
 
-Sign-in uses Keycloak through the browser and a redirect to `http://localhost:8080/callback`. The token and refresh token, and the report server password, are kept in the operating system's credential store. Settings saved by the Python IFS plugins carry over the first time the plugin starts.
+Sign-in uses the plugin's own Keycloak client (`CCI_ProjectNotes` by default) through the browser, with PKCE and a redirect to `http://127.0.0.1/callback` on a port the system picks. A keep-alive refreshes the token every 30 minutes so the two-hour SSO idle limit doesn't end the session. The token and refresh token, and the report server password, are kept in the operating system's credential store. Settings saved by the Python IFS plugins carry over the first time the plugin starts.
 
 Unlike the Python version, connections verify the server's TLS certificate. A server whose certificate is not trusted by the operating system has to be fixed on the server or added to the system's trusted certificates.

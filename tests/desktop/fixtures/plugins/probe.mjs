@@ -105,6 +105,13 @@ const scenarios = {
                                              timeoutSeconds: 10, serviceName: "Probe <SSO>" });
         return r.url;
     },
+    *browserSignInAnyPort() {
+        return yield auth.browserSignIn({ url: "https://sso.example.test/auth?client_id=probe&scope=openid",
+                                          redirectUri: "http://127.0.0.1/callback", pkce: true, timeoutSeconds: 10 });
+    },
+    *browserSignInLocalhostAnyPort() {
+        yield auth.browserSignIn({ url: "https://sso.example.test/auth", redirectUri: "http://localhost/callback" });
+    },
     *browserSignInBadHost() {
         yield auth.browserSignIn({ url: "https://not-listed.example/auth", redirectUri: "http://127.0.0.1:1/callback" });
     },

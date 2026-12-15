@@ -15,8 +15,10 @@
 #include "ProjectNotesIntegrations/ProjectFolderStore.h"
 
 #include "databaseobjects.h"
+#include "version.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QDomDocument>
 #include <QFile>
@@ -32,6 +34,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QUrlQuery>
 #include <QtTest/QtTest>
 
 #include <private/qzipreader_p.h>
@@ -276,6 +279,7 @@ private slots:
     void hotReload();
     void bundledPluginsRun();
     void ifsCloudPlugin();
+    void ifsCloudSignIn();
     void ifsCloudDefaultShortcuts();
     void ifsCloudMovesShortcuts();
     void concurrentStartup();
@@ -335,7 +339,7 @@ void PluginHostTest::initTestCase()
     m_registry->setPaths({m_bundled, m_user, m_dir.filePath(QStringLiteral("data")), m_dir.filePath(QStringLiteral("temp"))});
     m_registry->setDatabasePath(m_database);
     m_registry->setSettingsOrganization(QStringLiteral("ProjectNotesPluginTest"));
-    m_registry->setAppVersion(QStringLiteral("6.5.0"));
+    m_registry->setAppVersion(QStringLiteral(APP_VERSION_STRING));
     m_registry->setWatchdogBudgetMs(1500);
     startProbe();
 }
@@ -656,6 +660,62 @@ void PluginHostTest::browserSignIn()
     QCOMPARE(r.value(QStringLiteral("result")).toString(),
              QStringLiteral("http://127.0.0.1:%1/callback?code=abc%2B1&state=s1").arg(port));
 
+    // A redirect URI without a port: the system picks a free one, even with
+    // port 8080 taken, and the sign-in URL gets the full redirect URI and an
+    // S256 PKCE challenge whose verifier comes back to the plugin.
+    QTcpServer taken;
+    const bool holds8080 = taken.listen(QHostAddress::LocalHost, 8080);
+    const int beforeAnyPort = m_services.messageCount(QStringLiteral("probe"));
+    m_registry->runMenu(QStringLiteral("probe"), QStringLiteral("browserSignInAnyPort"), {}, {});
+    QTRY_COMPARE(m_services.argsOf(QStringLiteral("probe"), QStringLiteral("ui.openUrl")).size(), opened + 2);
+    const QUrl signInUrl(m_services.argsOf(QStringLiteral("probe"), QStringLiteral("ui.openUrl")).last().value(0).toString());
+    const QUrlQuery signInQuery(signInUrl);
+    QCOMPARE(signInQuery.queryItemValue(QStringLiteral("client_id")), QStringLiteral("probe"));
+    QCOMPARE(signInQuery.queryItemValue(QStringLiteral("scope")), QStringLiteral("openid"));
+    QCOMPARE(signInQuery.queryItemValue(QStringLiteral("code_challenge_method")), QStringLiteral("S256"));
+    const QUrl actual(signInQuery.queryItemValue(QStringLiteral("redirect_uri"), QUrl::FullyDecoded));
+    QCOMPARE(actual.host(), QStringLiteral("127.0.0.1"));
+    QCOMPARE(actual.path(), QStringLiteral("/callback"));
+    QVERIFY(actual.port() > 0);
+    if (holds8080)
+        QVERIFY(actual.port() != 8080);
+    const quint16 anyPort = quint16(actual.port());
+    auto requestOn = [](quint16 onPort, const QByteArray& path) {
+        QTcpSocket socket;
+        socket.connectToHost(QHostAddress::LocalHost, onPort);
+        if (!socket.waitForConnected(3000))
+            return QByteArray("no connection");
+        socket.write("GET " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+        QByteArray response;
+        QElapsedTimer timer;
+        timer.start();
+        while (socket.state() == QAbstractSocket::ConnectedState && timer.elapsed() < 3000) {
+            QCoreApplication::processEvents();
+            if (socket.waitForReadyRead(50))
+                response += socket.readAll();
+        }
+        return response + socket.readAll();
+    };
+    // The server refused: the browser says so, and the plugin still gets the callback.
+    const QByteArray failedPage = requestOn(anyPort, "/callback?error=access_denied&error_description=User+%3Cdenied%3E&state=s2");
+    QVERIFY(failedPage.startsWith("HTTP/1.1 200"));
+    QVERIFY(failedPage.contains("Login Failed"));
+    QVERIFY(failedPage.contains("User &lt;denied&gt;"));
+    QTRY_VERIFY(m_services.messageCount(QStringLiteral("probe")) > beforeAnyPort);
+    r = m_services.lastMessage(QStringLiteral("probe"));
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    const QJsonObject anyPortResult = r.value(QStringLiteral("result")).toObject();
+    QCOMPARE(anyPortResult.value(QStringLiteral("redirectUri")).toString(), QStringLiteral("http://127.0.0.1:%1/callback").arg(anyPort));
+    QVERIFY(anyPortResult.value(QStringLiteral("url")).toString().contains(QStringLiteral("error=access_denied")));
+    const QByteArray verifier = anyPortResult.value(QStringLiteral("codeVerifier")).toString().toLatin1();
+    QCOMPARE(verifier.size(), 43);
+    QCOMPARE(signInQuery.queryItemValue(QStringLiteral("code_challenge")).toLatin1(),
+             QCryptographicHash::hash(verifier, QCryptographicHash::Sha256)
+                 .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+    taken.close();
+
+    r = run(QStringLiteral("browserSignInLocalhostAnyPort"));
+    QCOMPARE(r.value(QStringLiteral("error")).toObject().value(QStringLiteral("code")).toString(), QStringLiteral("validation-failed"));
     r = run(QStringLiteral("browserSignInBadHost"));
     QCOMPARE(r.value(QStringLiteral("error")).toObject().value(QStringLiteral("permission")).toString(), QStringLiteral("http"));
     r = run(QStringLiteral("browserSignInBadRedirect"));
@@ -785,7 +845,7 @@ void PluginHostTest::concurrentStartup()
         registry.setPaths({bundled, m_dir.filePath(QStringLiteral("concurrent-user")),
                            m_dir.filePath(QStringLiteral("concurrent-data")), m_dir.filePath(QStringLiteral("concurrent-temp"))});
         registry.setSettingsOrganization(QStringLiteral("ProjectNotesPluginTest"));
-        registry.setAppVersion(QStringLiteral("6.5.0"));
+        registry.setAppVersion(QStringLiteral(APP_VERSION_STRING));
         registry.loadAll();
         for (const QString& id : ids)
             QTRY_VERIFY2_WITH_TIMEOUT(registry.isRunning(id),
@@ -906,6 +966,42 @@ void PluginHostTest::installPackage()
 
     QVERIFY2(m_registry->uninstall(QStringLiteral("packaged.tool"), &error), qPrintable(error));
     QVERIFY(!QFileInfo::exists(m_user + QStringLiteral("/packaged.tool")));
+
+    // A plugin that needs a newer Project Notes is refused, with the reason.
+    const QString newerPath = m_dir.filePath(QStringLiteral("newer.pnplugin"));
+    {
+        QZipWriter zip(newerPath);
+        zip.addFile(QStringLiteral("newer/plugin.json"),
+                    manifest(QStringLiteral("newer.tool"), {}, QStringLiteral(R"(, "minAppVersion": "99.0")")));
+        zip.addFile(QStringLiteral("newer/main.mjs"), "export function onStart() {}");
+        zip.close();
+    }
+    QVERIFY(!m_registry->inspectPackage(newerPath, &inspected, &error));
+    QVERIFY2(error.contains(QStringLiteral("needs Project Notes 99.0 or later")), qPrintable(error));
+    QVERIFY(!m_registry->install(newerPath, &id, &error));
+    QVERIFY(!QFileInfo::exists(m_user + QStringLiteral("/newer.tool")));
+
+    // One already in the plugins folder is listed but not started.
+    writeFile(m_user + QStringLiteral("/newer.tool/plugin.json"),
+              manifest(QStringLiteral("newer.tool"), {}, QStringLiteral(R"(, "minAppVersion": "99.0")")));
+    writeFile(m_user + QStringLiteral("/newer.tool/main.mjs"), "export function onStart() {}");
+    // The current version itself is enough; so is an older one.
+    writeFile(m_user + QStringLiteral("/current.tool/plugin.json"),
+              manifest(QStringLiteral("current.tool"), {}, QStringLiteral(R"(, "minAppVersion": ")" APP_VERSION_STRING R"(")")));
+    writeFile(m_user + QStringLiteral("/current.tool/main.mjs"), "export function onStart() {}");
+    writeFile(m_user + QStringLiteral("/bad.tool/plugin.json"),
+              manifest(QStringLiteral("bad.tool"), {}, QStringLiteral(R"(, "minAppVersion": "soon")")));
+    writeFile(m_user + QStringLiteral("/bad.tool/main.mjs"), "export function onStart() {}");
+    startProbe();
+    QVERIFY(!m_registry->plugin(QStringLiteral("newer.tool")).valid);
+    QVERIFY2(m_registry->plugin(QStringLiteral("newer.tool")).loadError.contains(QStringLiteral(APP_VERSION_STRING)),
+             qPrintable(m_registry->plugin(QStringLiteral("newer.tool")).loadError));
+    QVERIFY2(m_registry->plugin(QStringLiteral("current.tool")).valid, qPrintable(m_registry->plugin(QStringLiteral("current.tool")).loadError));
+    QVERIFY(!m_registry->plugin(QStringLiteral("bad.tool")).valid);
+    QVERIFY(m_registry->plugin(QStringLiteral("bad.tool")).loadError.contains(QStringLiteral("minAppVersion")));
+    for (const QString& folder : {QStringLiteral("newer.tool"), QStringLiteral("current.tool"), QStringLiteral("bad.tool")})
+        QVERIFY(QDir(m_user + QLatin1Char('/') + folder).removeRecursively());
+    startProbe();
 }
 
 void PluginHostTest::hotReload()
@@ -1012,7 +1108,7 @@ void PluginHostTest::bundledPluginsRun()
                        m_dir.filePath(QStringLiteral("bundled-data")), m_dir.filePath(QStringLiteral("bundled-temp"))});
     registry.setDatabasePath(database);
     registry.setSettingsOrganization(organization);
-    registry.setAppVersion(QStringLiteral("6.5.0"));
+    registry.setAppVersion(QStringLiteral(APP_VERSION_STRING));
     registry.setHotReload(false);
     QSignalSpy errors(&registry, &PluginRegistry::pluginError);
     registry.loadAll();
@@ -1182,7 +1278,7 @@ void PluginHostTest::bundledPluginsRun()
                              m_dir.filePath(QStringLiteral("office-data")), m_dir.filePath(QStringLiteral("office-temp"))});
     officeRegistry.setDatabasePath(database);
     officeRegistry.setSettingsOrganization(organization);
-    officeRegistry.setAppVersion(QStringLiteral("6.5.0"));
+    officeRegistry.setAppVersion(QStringLiteral(APP_VERSION_STRING));
     officeRegistry.setHotReload(false);
     QSignalSpy officeErrors(&officeRegistry, &PluginRegistry::pluginError);
     officeRegistry.loadAll();
@@ -1388,7 +1484,10 @@ void PluginHostTest::ifsCloudPlugin()
 
     // A signed-in token, so no browser is needed.
     const QByteArray claims = QByteArray(R"({"preferred_username":"pm@example.test"})").toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
-    const QString token = QString::fromUtf8(json(QVariantMap{{QStringLiteral("access_token"), QStringLiteral("h.") + QString::fromLatin1(claims) + QStringLiteral(".s")},
+    const QString token = QString::fromUtf8(json(QVariantMap{{QStringLiteral("format"), 2},
+                                                             {QStringLiteral("client_id"), QStringLiteral("CCI_ProjectNotes")},
+                                                             {QStringLiteral("server"), ifs.base() + QStringLiteral("|cciprod")},
+                                                             {QStringLiteral("access_token"), QStringLiteral("h.") + QString::fromLatin1(claims) + QStringLiteral(".s")},
                                                              {QStringLiteral("expires_at"), QDateTime::currentSecsSinceEpoch() + 3600}}));
     FakeServices services;
     QHash<QString, QString> secretStore{{QStringLiteral("sso-token"), token}};
@@ -1425,7 +1524,7 @@ void PluginHostTest::ifsCloudPlugin()
     registry.setPaths({root, m_dir.filePath(QStringLiteral("ifs-user")), m_dir.filePath(QStringLiteral("ifs-data")), m_dir.filePath(QStringLiteral("ifs-temp"))});
     registry.setDatabasePath(database);
     registry.setSettingsOrganization(organization);
-    registry.setAppVersion(QStringLiteral("6.5.0"));
+    registry.setAppVersion(QStringLiteral(APP_VERSION_STRING));
     registry.setHotReload(false);
     QSignalSpy errors(&registry, &PluginRegistry::pluginError);
     registry.loadAll();
@@ -1569,6 +1668,285 @@ void PluginHostTest::ifsCloudPlugin()
     QVERIFY(errors.isEmpty());
 }
 
+// The IFS Cloud plugin's sign-in (sso.mjs) against a fake Keycloak: browser
+// sign-in on a free port with PKCE and the identity provider hint, refresh
+// token rotation, the keep-alive, the lock that keeps refreshes apart, an
+// error callback, and sign-out with revocation.
+void PluginHostTest::ifsCloudSignIn()
+{
+    const QString organization = QStringLiteral("ProjectNotesIfsSsoTest");
+    QSettings(organization, QStringLiteral("PluginState")).clear();
+    QSettings stored(organization, QStringLiteral("PluginSettings"));
+    stored.clear();
+    const QString id = QStringLiteral("ifs-sso-driver");
+
+    auto json = [](const QVariant& v) { return QJsonDocument::fromVariant(v).toJson(QJsonDocument::Compact); };
+    const QByteArray claims = QByteArray(R"({"preferred_username":"pm@example.test"})").toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals);
+    const QString access = QStringLiteral("h.") + QString::fromLatin1(claims) + QStringLiteral(".s");
+    const QByteArray invalidGrant = R"({"error":"invalid_grant","error_description":"Session not active"})";
+
+    // The fake Keycloak. Access tokens expire on arrival, so every token()
+    // call refreshes. A refresh token that was rotated away and is used again
+    // means two refreshes overlapped.
+    QString base;
+    QString challenge, expectedRedirect;
+    QStringList valid, retired, revoked, refreshesUsed;
+    QByteArray codeExchange;
+    QList<QByteArray> revocations;
+    bool rotate = true, sessionDead = false, reused = false;
+    int issued = 0;
+    FakeHttpServer ifs([&](const FakeHttpServer::Request& r) -> QPair<int, QByteArray> {
+        const QString t = r.target;
+        if (t.contains(QLatin1String("/.well-known/openid-configuration")))
+            return {200, json(QVariantMap{{QStringLiteral("authorization_endpoint"), base + QStringLiteral("/auth")},
+                                          {QStringLiteral("token_endpoint"), base + QStringLiteral("/token")},
+                                          {QStringLiteral("revocation_endpoint"), base + QStringLiteral("/revoke")}})};
+        const QUrlQuery form(QString::fromUtf8(r.body));
+        auto value = [&form](const char* key) { return form.queryItemValue(QString::fromLatin1(key), QUrl::FullyDecoded); };
+        if (t == QLatin1String("/token")) {
+            if (value("client_id") != QLatin1String("CCI_Test"))
+                return {401, R"({"error":"invalid_client"})"};
+            const QString grant = value("grant_type");
+            if (grant == QLatin1String("authorization_code")) {
+                codeExchange = r.body;
+                const QByteArray verifier = value("code_verifier").toLatin1();
+                const QString made = QString::fromLatin1(QCryptographicHash::hash(verifier, QCryptographicHash::Sha256)
+                                                             .toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+                if (value("code") != QLatin1String("good") || value("redirect_uri") != expectedRedirect || made != challenge)
+                    return {400, R"({"error":"invalid_grant"})"};
+            } else if (grant == QLatin1String("refresh_token")) {
+                const QString presented = value("refresh_token");
+                refreshesUsed << presented;
+                if (sessionDead)
+                    revoked << presented;
+                if (revoked.contains(presented))
+                    return {400, invalidGrant};
+                if (!valid.contains(presented)) {
+                    reused |= retired.contains(presented);
+                    return {400, invalidGrant};
+                }
+                if (rotate) {
+                    valid.removeAll(presented);
+                    retired << presented;
+                }
+            } else {
+                return {400, R"({"error":"unsupported_grant_type"})"};
+            }
+            QVariantMap answer{{QStringLiteral("access_token"), access}, {QStringLiteral("token_type"), QStringLiteral("Bearer")},
+                               {QStringLiteral("expires_in"), 5}, {QStringLiteral("refresh_expires_in"), 7200},
+                               {QStringLiteral("scope"), QStringLiteral("openid")}};
+            if (grant == QLatin1String("authorization_code") || rotate) {
+                const QString next = QStringLiteral("rt%1").arg(++issued);
+                valid << next;
+                answer.insert(QStringLiteral("refresh_token"), next);
+            }
+            return {200, json(answer)};
+        }
+        if (t == QLatin1String("/revoke")) {
+            revocations << r.body;
+            revoked << value("token");
+            valid.removeAll(value("token"));
+            return {200, ""};
+        }
+        if (t.contains(QLatin1String("Reference_FndUser")))
+            return {200, json(QVariantMap{{QStringLiteral("value"), QVariantList{QVariantMap{{QStringLiteral("Identity"), QStringLiteral("PMUSER")}}}}})};
+        return {404, "{}"};
+    });
+    base = ifs.base();
+
+    const QString root = m_dir.filePath(QStringLiteral("ifs-sso-root"));
+    const QString folder = root + QStringLiteral("/ifs-sso-driver");
+    writeFile(folder + QStringLiteral("/plugin.json"),
+              manifest(id, {QStringLiteral("http"), QStringLiteral("auth.browser")}, QStringLiteral(R"(, "http": ["127.0.0.1"])")));
+    writeFile(folder + QStringLiteral("/main.mjs"), fixture(QStringLiteral("ifs-sso-driver.mjs")));
+    QFile sso(QStringLiteral(PN_REPO_ROOT) + QStringLiteral("/extras/ifs-cloud/sso.mjs"));
+    QVERIFY(sso.open(QIODevice::ReadOnly));
+    writeFile(folder + QStringLiteral("/sso.mjs"), sso.readAll());
+
+    stored.setValue(id + QStringLiteral("/URL"), base + QStringLiteral("/"));
+    stored.setValue(id + QStringLiteral("/ClientId"), QStringLiteral("CCI_Test"));
+    stored.setValue(id + QStringLiteral("/IdpHint"), QStringLiteral("AzureIDP"));
+    stored.sync();
+
+    // A sign-in saved by plugin 2.3 (CCI_public, no format) counts as none.
+    FakeServices services;
+    QHash<QString, QString> secretStore{{QStringLiteral("sso-token"), QString::fromUtf8(json(QVariantMap{
+        {QStringLiteral("access_token"), access}, {QStringLiteral("expires_at"), QDateTime::currentSecsSinceEpoch() + 3600},
+        {QStringLiteral("refresh_token"), QStringLiteral("old")}}))}};
+    QStringList opened;
+    services.handler = [&](const QString& method, const QVariantList& args, const Reply& reply) {
+        if (method == QLatin1String("secrets.get")) {
+            const QString key = args.value(0).toString();
+            reply(secretStore.contains(key) ? QVariant(secretStore.value(key)) : QVariant::fromValue(nullptr), {});
+            return true;
+        }
+        if (method == QLatin1String("secrets.set")) { secretStore.insert(args.value(0).toString(), args.value(1).toString()); reply({}, {}); return true; }
+        if (method == QLatin1String("secrets.remove")) { secretStore.remove(args.value(0).toString()); reply({}, {}); return true; }
+        if (method == QLatin1String("ui.openUrl")) { opened << args.value(0).toString(); reply({}, {}); return true; }
+        return false;
+    };
+
+    PluginRegistry registry(&services);
+    registry.setPaths({root, m_dir.filePath(QStringLiteral("ifs-sso-user")), m_dir.filePath(QStringLiteral("ifs-sso-data")),
+                       m_dir.filePath(QStringLiteral("ifs-sso-temp"))});
+    registry.setDatabasePath(m_database);
+    registry.setSettingsOrganization(organization);
+    registry.setAppVersion(QStringLiteral(APP_VERSION_STRING));
+    registry.setHotReload(false);
+    registry.loadAll();
+    QTRY_VERIFY2_WITH_TIMEOUT(registry.isRunning(id), qPrintable(registry.plugin(id).loadError + registry.plugin(id).lastError), 10000);
+
+    auto runDriver = [&](const QString& menuId) {
+        const int before = services.messageCount(id);
+        registry.runMenu(id, menuId, {}, {});
+        QElapsedTimer timer;
+        timer.start();
+        while (services.messageCount(id) == before && timer.elapsed() < 15000)
+            QTest::qWait(10);
+        return services.messageCount(id) == before ? QJsonObject() : services.lastMessage(id);
+    };
+    auto result = [](const QJsonObject& message) { return message.value(QStringLiteral("result")); };
+    auto callback = [](quint16 port, const QByteArray& path) {
+        QTcpSocket socket;
+        socket.connectToHost(QHostAddress::LocalHost, port);
+        if (!socket.waitForConnected(3000))
+            return QByteArray("no connection");
+        socket.write("GET " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+        QByteArray response;
+        QElapsedTimer timer;
+        timer.start();
+        while (socket.state() == QAbstractSocket::ConnectedState && timer.elapsed() < 3000) {
+            QCoreApplication::processEvents();
+            if (socket.waitForReadyRead(50))
+                response += socket.readAll();
+        }
+        return response + socket.readAll();
+    };
+    // Waits for the next browser sign-in and answers it with `query`
+    // (state is added). Returns the sign-in URL's query.
+    auto answerSignIn = [&](const QByteArray& query) {
+        const int before = opened.size();
+        QElapsedTimer timer;
+        timer.start();
+        while (opened.size() == before && timer.elapsed() < 10000)
+            QTest::qWait(10);
+        if (opened.size() == before)
+            return QUrlQuery();
+        const QUrlQuery signIn(QUrl(opened.last()));
+        challenge = signIn.queryItemValue(QStringLiteral("code_challenge"));
+        expectedRedirect = signIn.queryItemValue(QStringLiteral("redirect_uri"), QUrl::FullyDecoded);
+        const QUrl redirect(expectedRedirect);
+        callback(quint16(redirect.port()), redirect.path().toLatin1() + "?" + query + "&state="
+                     + QUrl::toPercentEncoding(signIn.queryItemValue(QStringLiteral("state"), QUrl::FullyDecoded)));
+        return signIn;
+    };
+
+    // 1. Browser sign-in while another program holds port 8080.
+    QTcpServer taken;
+    const bool holds8080 = taken.listen(QHostAddress::LocalHost, 8080);
+    const int beforeFirst = services.messageCount(id);
+    registry.runMenu(id, QStringLiteral("token"), {}, {});
+    const QUrlQuery signIn = answerSignIn("code=good");
+    QVERIFY2(!signIn.isEmpty(), "the browser sign-in did not open");
+    QVERIFY(QUrl(opened.last()).toString().startsWith(base + QStringLiteral("/auth?")));
+    QCOMPARE(signIn.queryItemValue(QStringLiteral("client_id")), QStringLiteral("CCI_Test"));
+    QCOMPARE(signIn.queryItemValue(QStringLiteral("response_type")), QStringLiteral("code"));
+    QCOMPARE(signIn.queryItemValue(QStringLiteral("scope")), QStringLiteral("openid"));
+    QCOMPARE(signIn.queryItemValue(QStringLiteral("kc_idp_hint")), QStringLiteral("AzureIDP"));
+    QCOMPARE(signIn.queryItemValue(QStringLiteral("code_challenge_method")), QStringLiteral("S256"));
+    QVERIFY(!challenge.isEmpty());
+    const QUrl redirect(expectedRedirect);
+    QCOMPARE(redirect.host(), QStringLiteral("127.0.0.1"));
+    QCOMPARE(redirect.path(), QStringLiteral("/callback"));
+    if (holds8080)
+        QVERIFY(redirect.port() != 8080);
+    QTRY_VERIFY_WITH_TIMEOUT(services.messageCount(id) > beforeFirst, 15000);
+    QJsonObject r = services.lastMessage(id);
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    QCOMPARE(result(r).toObject().value(QStringLiteral("token")).toString(), access);
+    QCOMPARE(result(r).toObject().value(QStringLiteral("user")).toString(), QStringLiteral("PMUSER"));
+    QVERIFY(result(r).toObject().value(QStringLiteral("keepAlive")).toBool());
+    taken.close();
+    // The old sign-in was never tried; the code went back with its verifier.
+    QVERIFY(!refreshesUsed.contains(QStringLiteral("old")));
+    QVERIFY(QUrlQuery(QString::fromUtf8(codeExchange)).hasQueryItem(QStringLiteral("code_verifier")));
+    auto saved = [&secretStore] { return QJsonDocument::fromJson(secretStore.value(QStringLiteral("sso-token")).toUtf8()).object(); };
+    QCOMPARE(saved().value(QStringLiteral("format")).toInt(), 2);
+    QCOMPARE(saved().value(QStringLiteral("client_id")).toString(), QStringLiteral("CCI_Test"));
+    QCOMPARE(saved().value(QStringLiteral("server")).toString(), base + QStringLiteral("|cciprod"));
+    QCOMPARE(saved().value(QStringLiteral("refresh_token")).toString(), QStringLiteral("rt1"));
+
+    // 2. The keep-alive refreshes and saves the rotated refresh token.
+    r = runDriver(QStringLiteral("keepAlive"));
+    QVERIFY2(result(r).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    QCOMPARE(saved().value(QStringLiteral("refresh_token")).toString(), QStringLiteral("rt2"));
+
+    // 3. A refresh that sends no new refresh token keeps the old one.
+    rotate = false;
+    r = runDriver(QStringLiteral("keepAlive"));
+    QVERIFY(result(r).toBool());
+    QCOMPARE(saved().value(QStringLiteral("refresh_token")).toString(), QStringLiteral("rt2"));
+    rotate = true;
+
+    // 4. Refreshes that start together run one after another.
+    r = runDriver(QStringLiteral("concurrent"));
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    QCOMPARE(result(r).toObject().value(QStringLiteral("first")).toString(), access);
+    QVERIFY(result(r).toObject().value(QStringLiteral("alive")).toBool());
+    QCOMPARE(result(r).toObject().value(QStringLiteral("third")).toString(), access);
+    QVERIFY2(!reused, qPrintable(refreshesUsed.join(QLatin1Char(','))));
+
+    // 5. The session ends: the keep-alive says so once and opens no browser.
+    sessionDead = true;
+    const int openedBefore = opened.size();
+    r = runDriver(QStringLiteral("keepAlive"));
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    QVERIFY(!result(r).toBool());
+    r = runDriver(QStringLiteral("keepAlive"));
+    QVERIFY(!result(r).toBool());
+    QCOMPARE(services.argsOf(id, QStringLiteral("ui.notify")).size(), 1);
+    QCOMPARE(opened.size(), openedBefore);
+
+    // 6. The next token() opens the browser; the server refuses the sign-in.
+    sessionDead = false;
+    const int beforeRefused = services.messageCount(id);
+    registry.runMenu(id, QStringLiteral("token"), {}, {});
+    QVERIFY(!answerSignIn("error=access_denied&error_description=Denied").isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(services.messageCount(id) > beforeRefused, 15000);
+    r = services.lastMessage(id);
+    QVERIFY2(r.value(QStringLiteral("ok")).toBool(), qPrintable(QJsonDocument(r).toJson()));
+    QVERIFY(result(r).toObject().value(QStringLiteral("token")).isNull());
+    // After a failed sign-in the browser waits an hour.
+    r = runDriver(QStringLiteral("token"));
+    QVERIFY(result(r).toObject().value(QStringLiteral("token")).isNull());
+    QCOMPARE(opened.size(), openedBefore + 1);
+
+    // 7. Signed in again, then signed out: the saved sign-in is gone, the
+    // keep-alive stops, and IFS is asked to revoke the refresh token.
+    runDriver(QStringLiteral("reset"));
+    const int beforeAgain = services.messageCount(id);
+    registry.runMenu(id, QStringLiteral("token"), {}, {});
+    QVERIFY(!answerSignIn("code=good").isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(services.messageCount(id) > beforeAgain, 15000);
+    QCOMPARE(result(services.lastMessage(id)).toObject().value(QStringLiteral("token")).toString(), access);
+    const QString lastRefresh = saved().value(QStringLiteral("refresh_token")).toString();
+    QVERIFY(!lastRefresh.isEmpty());
+    r = runDriver(QStringLiteral("signOut"));
+    QVERIFY(result(r).toObject().value(QStringLiteral("signedOut")).toBool());
+    QVERIFY(!result(r).toObject().value(QStringLiteral("keepAlive")).toBool());
+    QVERIFY(!secretStore.contains(QStringLiteral("sso-token")));
+    QTRY_COMPARE_WITH_TIMEOUT(revocations.size(), 1, 10000);
+    const QUrlQuery revocation(QString::fromUtf8(revocations.first()));
+    QCOMPARE(revocation.queryItemValue(QStringLiteral("token")), lastRefresh);
+    QCOMPARE(revocation.queryItemValue(QStringLiteral("token_type_hint")), QStringLiteral("refresh_token"));
+    QCOMPARE(revocation.queryItemValue(QStringLiteral("client_id")), QStringLiteral("CCI_Test"));
+    // Nothing is left to keep alive.
+    r = runDriver(QStringLiteral("keepAlive"));
+    QVERIFY(r.value(QStringLiteral("ok")).toBool());
+    QVERIFY(!result(r).toBool());
+    QVERIFY2(registry.plugin(id).lastError.isEmpty(), qPrintable(registry.plugin(id).lastError));
+}
+
 // Copies the IFS Cloud and My Shortcuts plugins into a fresh plugin folder.
 static bool copyIfsAndMyShortcuts(const QString& root)
 {
@@ -1604,7 +1982,7 @@ void PluginHostTest::ifsCloudDefaultShortcuts()
                        m_dir.filePath(QStringLiteral("ifs-defaults-temp"))});
     registry.setDatabasePath(database);
     registry.setSettingsOrganization(organization);
-    registry.setAppVersion(QStringLiteral("6.5.0"));
+    registry.setAppVersion(QStringLiteral(APP_VERSION_STRING));
     registry.setHotReload(false);
     registry.loadAll();
     const QString id = QStringLiteral("com.projectnotespro.ifs-cloud");
@@ -1688,7 +2066,7 @@ void PluginHostTest::ifsCloudMovesShortcuts()
                        m_dir.filePath(QStringLiteral("ifs-moves-temp"))});
     registry.setDatabasePath(database);
     registry.setSettingsOrganization(organization);
-    registry.setAppVersion(QStringLiteral("6.5.0"));
+    registry.setAppVersion(QStringLiteral(APP_VERSION_STRING));
     registry.setHotReload(false);
     registry.loadAll();
     QTRY_VERIFY2_WITH_TIMEOUT(registry.isRunning(id), qPrintable(registry.plugin(id).loadError + registry.plugin(id).lastError), 10000);
