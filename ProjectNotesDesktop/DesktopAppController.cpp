@@ -3353,7 +3353,9 @@ bool DesktopAppController::addContactToProjectTeam(const QString& projectId, con
 
     // people_id (col 2) first: it is NOT NULL / carries the unique key, so it
     // is the write that can be rejected, mirroring saveTeamMember's ordering.
-    return applyRowFields(src, srcIdx.row(), { {2, contactId}, {4, "0"}, {5, ""} });
+    // The role (col 5) is left alone: setting people_id fills it with the
+    // contact's default role (ProjectTeamMembersModel::setData).
+    return applyRowFields(src, srcIdx.row(), { {2, contactId}, {4, "0"} });
 }
 
 bool DesktopAppController::saveProject(int row,
@@ -4156,6 +4158,7 @@ bool DesktopAppController::saveTeamMember(int row, const QString& contactId,
     // (empty for the not-yet-saved row we are filling in), column 1 is project_id.
     const QString rowId     = model->index(pIdx.row(), 0).data().toString();
     const QString projectId = model->index(pIdx.row(), 1).data().toString();
+    const bool contactChanged = model->index(pIdx.row(), 2).data().toString() != contactId;
     if (!contactId.isEmpty() && !projectId.isEmpty())
     {
         DB_LOCK;
@@ -4181,6 +4184,13 @@ bool DesktopAppController::saveTeamMember(int row, const QString& contactId,
     // unique key, so it is the write that can be rejected. applyRowFields stops at
     // the first failure, so a rejected people_id never lets the later writes insert
     // a row with a null people_id (which would raise a raw SQL constraint error).
+    //
+    // A blank role for a newly chosen contact is not written: setting people_id
+    // has already filled in that contact's default role, and writing "" would
+    // wipe it out.
+    if (contactChanged && role.isEmpty())
+        return applyRowFields(model, pIdx.row(), {
+            {2, contactId}, {4, receiveStatusReport ? "1" : "0"} });
     return applyRowFields(model, pIdx.row(), {
         {2, contactId}, {4, receiveStatusReport ? "1" : "0"}, {5, role} });
 }

@@ -153,7 +153,7 @@ bool ProjectTeamMembersModel::setData(const QModelIndex &index, const QVariant &
         {
             QModelIndex qi = this->index(index.row(), 5);
 
-            if (data(qi).isNull())
+            if (data(qi).toString().isEmpty())
             {
                 QModelIndex qi_key = this->index(index.row(), 2);
                 DB_LOCK;

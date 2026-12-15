@@ -922,10 +922,16 @@ bool AppController::saveTeamMember(int row, const QString& contactId, const QStr
     const QPersistentModelIndex pIdx(model->index(row, 0));
     if (!pIdx.isValid()) return false;
 
+    // Setting people_id fills in the contact's default role
+    // (ProjectTeamMembersModel::setData), so a blank role for a newly chosen
+    // contact is not written over it.
+    const bool contactChanged = model->index(pIdx.row(), 2).data().toString() != contactId;
+
     bool ok = true;
     ok &= model->setData(model->index(pIdx.row(), 2), contactId);
     ok &= model->setData(model->index(pIdx.row(), 4), receiveStatusReport ? "1" : "0");
-    ok &= model->setData(model->index(pIdx.row(), 5), role);
+    if (!(contactChanged && role.isEmpty()))
+        ok &= model->setData(model->index(pIdx.row(), 5), role);
     if (!ok) {
         const QString err = global_DBObjects.lastSaveError();
         emit errorOccurred(tr("Could Not Save"), err);

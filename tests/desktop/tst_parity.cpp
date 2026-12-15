@@ -947,6 +947,45 @@ private slots:
         QVERIFY(listHas(c->teamMemberList(m_projectId, {}), id));
     }
 
+    // Issue #125: a new team member takes the contact's default role. Both the
+    // picker (addTeamMemberContact) and the add-then-save path wrote a blank
+    // role over the default that setting people_id had just filled in.
+    void test_10aa_newTeamMemberGetsDefaultRole()
+    {
+        auto roleOf = [&](const QString& contactId) {
+            QSqlQuery q(global_DBObjects.getDb());
+            q.prepare("SELECT role FROM project_people WHERE project_id = ? "
+                      "AND people_id = ? AND deleted = 0");
+            q.addBindValue(m_projectId);
+            q.addBindValue(contactId);
+            q.exec();
+            return q.next() ? q.value(0).toString() : QStringLiteral("<missing>");
+        };
+        auto newContact = [&](const QString& prefix, const QString& role) {
+            const int prow = c->addContact();
+            if (prow < 0) return QString();
+            const QString name = uniq(prefix);
+            if (!c->saveContact(prow, name, "r@example.com", "", "", m_clientId, role))
+                return QString();
+            return idForColumnValue(c->contactsModel(), 1, name);
+        };
+
+        c->setProjectFilter(m_projectId);
+
+        const QString pickedId = newContact("RolePick_", "Architect");
+        QVERIFY(!pickedId.isEmpty());
+        QVERIFY(c->addTeamMemberContact(m_projectId, pickedId));
+        QCOMPARE(roleOf(pickedId), QStringLiteral("Architect"));
+
+        const QString savedId = newContact("RoleSave_", "Engineer");
+        QVERIFY(!savedId.isEmpty());
+        const int row = c->addTeamMember(m_projectId);
+        QVERIFY(row >= 0);
+        QVERIFY2(c->saveTeamMember(row, savedId, "", false),
+                 qPrintable(c->lastSaveError()));
+        QCOMPARE(roleOf(savedId), QStringLiteral("Engineer"));
+    }
+
     void test_10b_sendNotesLoadsRecipientsWithoutEmailBackend()
     {
         const QString previousManager = c->projectManagerId();
