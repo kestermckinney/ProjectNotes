@@ -864,6 +864,7 @@ Item {
                             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
                             title: qsTr("Team")
                             icon: "groups"
+                            objectName: "teamBar"
                             addLabel: qsTr("Add Member")
                             searchModel: DesktopAppController.projectTeamMembersModel
                             filterSection: "team"
@@ -1311,6 +1312,7 @@ Item {
     // â”€â”€ Team member contact picker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     ContactPickerDialog {
         id: teamPicker
+        objectName: "teamPicker"
         headingText: qsTr("Add Team Member")
         // Re-read on every open so contacts added since the page loaded show up.
         reload: function () { return DesktopAppController.contactList() }
@@ -1576,6 +1578,7 @@ Item {
             }
         }
         Rectangle {
+            objectName: "sectionAddChip"
             implicitHeight: 26; implicitWidth: aRow.implicitWidth + 14
             radius: Theme.radiusSm; color: aHover.hovered ? Theme.accentStrong : Theme.accent
             Layout.alignment: Qt.AlignVCenter

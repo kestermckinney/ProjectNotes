@@ -135,6 +135,7 @@ Dialog {
                 MaterialIcon { name: "search"; size: 14; color: Theme.text3; Layout.alignment: Qt.AlignVCenter }
                 TextField {
                     id: searchField
+                    objectName: "contactPickerSearch"
                     Layout.fillWidth: true
                     placeholderText: qsTr("Search contacts…")
                     placeholderTextColor: Theme.text3

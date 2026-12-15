@@ -102,13 +102,22 @@ ListView {
     }
 
     TapHandler {
+        // What had focus when the press began. A tap that hands focus elsewhere
+        // (a header button opening a picker that focuses its search box) must
+        // keep it there, since this handler runs after the child's.
+        property var _focusAtPress: null
+        onPressedChanged: {
+            if (pressed)
+                _focusAtPress = view.Window.window ? view.Window.window.activeFocusItem : null
+        }
         onTapped: (event) => {
             var position = view.contentItem.mapFromItem(null,
                                                         event.scenePosition.x, event.scenePosition.y)
             var row = view.indexAt(position.x, position.y)
             if (row >= 0) view.selectRow(row)
-            // Preserve focus in a delegate's editor or button.
             var focused = view.Window.window ? view.Window.window.activeFocusItem : null
+            if (focused !== _focusAtPress) return
+            // Preserve focus in a delegate's editor or button.
             for (var item = focused; item; item = item.parent) {
                 if (item === view) return
             }

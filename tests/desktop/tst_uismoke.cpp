@@ -1059,6 +1059,55 @@ private slots:
         }
     }
 
+    // Issue #126: clicking Add Member on the Team tab opens the contact picker
+    // with its search box focused, so typing filters right away. The chip sits
+    // in the team list's header, and the list's own tap handler used to pull
+    // focus back to the list after the picker had taken it.
+    void test_02_addTeamMemberFocusesPickerSearch()
+    {
+        const QString pid = projectWithNote();
+        QVERIFY2(!pid.isEmpty(), "no seeded project to open");
+        auto *window = qobject_cast<QQuickWindow*>(root);
+        QVERIFY(window);
+        window->show();
+        window->requestActivate();
+        auto *stack = findVisualChild(window->contentItem(), "contentStack");
+        QVERIFY(stack);
+
+        nav("selectSection", "projects");
+        nav("openProject", pid);
+        QTRY_VERIFY(!stack->property("busy").toBool());
+        auto *tabs = findVisualChild(window->contentItem(), "projectDetailTabs");
+        QVERIFY(tabs);
+        tabs->setProperty("currentIndex", 2);   // Team
+        QTest::qWait(60);
+
+        auto *bar = findVisualChild(window->contentItem(), "teamBar");
+        QVERIFY(bar);
+        auto *chip = findVisualChild(bar, "sectionAddChip");
+        QVERIFY(chip);
+        QTRY_VERIFY(chip->isVisible() && chip->width() > 0);
+        const QPointF center = chip->mapToScene(QPointF(chip->width() / 2, chip->height() / 2));
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, center.toPoint());
+        QObject *picker = root->findChild<QObject*>("teamPicker");
+        QVERIFY(picker);
+        QTRY_VERIFY(picker->property("opened").toBool());
+        QTRY_VERIFY2(window->activeFocusItem()
+                         && window->activeFocusItem()->objectName() == "contactPickerSearch",
+                     qPrintable(QStringLiteral("focus is on %1").arg(
+                         window->activeFocusItem() ? window->activeFocusItem()->objectName()
+                                                   : QStringLiteral("nothing"))));
+        auto *search = window->activeFocusItem();
+        QTest::keyClick(window, 'z');
+        QTest::keyClick(window, 'z');
+        QCOMPARE(search->property("text").toString(), QStringLiteral("zz"));
+
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!picker->property("visible").toBool());
+        nav("goBack");
+        window->hide();
+    }
+
     // A date typed into a DateField only reaches the page when the box finishes
     // editing. Clicking Back (a TapHandler) never moves focus, so the value must
     // still be committed when the page is left with the cursor in the box.
