@@ -17,6 +17,7 @@ Options, Data, and About. A few other Settings-page tabs are substantial
 enough to have their own documentation:
 
 - [Cloud Sync](<RemoteHost.md>) — Sync your database with Project Notes Pro
+- [Local API](<LocalApi.md>): Let AI assistants and other programs use your data
 - [Project Folders](<ProjectFolders.md>) — Create, rename, and color the folders in the project sidebar
 - [File Finder](<FileFinder.md>) — Native automatic project file discovery
 - [Office 365 Integration](<Office365Integration.md>) — Microsoft 365 sign-in used for email drafts, meeting drafts, contacts, Archive Mail, File Finder and Teams project folders
@@ -59,6 +60,10 @@ The **Managing Company** setting, also under the **Preferences** section of Sett
 ## View Report After Save
 
 **View report after save**, at the top of the **Preferences** section, opens a saved report in its default application as soon as it is written. Leave it off if you only want the file on disk. It has no effect on emailed reports.
+
+## Enable the API
+
+**Enable the API**, near the top of the **Preferences** tab, lets other programs on this computer, such as AI assistants, read and change your data. It is off by default, applies to this computer only, and asks you to confirm before it turns on. See [Local API](<LocalApi.md>) for what a connected program can do. The Mac App Store version does not have this option.
 
 ## Contact Synchronization
 
@@ -198,6 +203,7 @@ Settings kept in your OS profile stay on one computer. To copy them, choose **Fi
 The file covers application settings (email backend, File Finder rules, report folders, sync server and email, view options) and the settings of every plugin. Some things stay out on purpose:
 
 - Passwords and the sync encryption phrase. Enter them again on the new computer, then turn sync back on.
+- **Enable the API**. Turn it on again if you want it on the new computer.
 - Window size and position, sidebar width, and which project folders are collapsed.
 - Office 365 sign-in state. Sign in again where needed.
 

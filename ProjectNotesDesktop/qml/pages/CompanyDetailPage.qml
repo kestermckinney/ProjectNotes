@@ -23,6 +23,14 @@ Item {
         page._changed = false
     }
 
+    // Records another program changed through the API ({id: "changed"/"deleted"}).
+    // Rows can move when companies are added or removed, so find this one again.
+    function _recordsChanged(records) {
+        page.companyRow = DesktopAppController.companyRowForId(page.companyId)
+        if (page.companyRow >= 0 && records[page.companyId] === "changed" && !page._changed)
+            _reload()
+    }
+
     function _saveNow() {
         if (!page._changed) return true
         var ok = DesktopAppController.saveCompany(page.companyRow, nameField.text)

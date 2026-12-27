@@ -123,6 +123,12 @@ Item {
         page._loading = false
     }
 
+    // Records another program changed through the API ({id: "changed"/"deleted"}).
+    function _recordsChanged(records) {
+        if (records[page.itemId] === "changed" && !page._changed)
+            _reload()
+    }
+
     function _saveNow() {
         if (!page._changed) return true
         var ok = DesktopAppController.saveTrackerItemDetail(0, page.itemId,

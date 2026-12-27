@@ -1,0 +1,3931 @@
+{
+    "apiVersion": 1,
+    "methods": [
+        {
+            "description": "Opens the conversation. Must be the first call on a connection.",
+            "effect": "read",
+            "name": "api.hello",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "apiVersion": {
+                        "description": "The API version the client was written for",
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "client": {
+                        "description": "Name of the calling program, shown in the application log",
+                        "maxLength": 100,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "client",
+                    "apiVersion"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "apiVersion": {
+                        "description": "The API version the app offers",
+                        "type": "integer"
+                    },
+                    "appVersion": {
+                        "description": "Project Notes version",
+                        "type": "string"
+                    },
+                    "profile": {
+                        "description": "Developer profile, empty for the normal one",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "apiVersion",
+                    "appVersion"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Returns this catalog.",
+            "effect": "read",
+            "name": "api.describe",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "apiVersion": {
+                        "type": "integer"
+                    },
+                    "methods": {
+                        "items": {
+                            "type": "object"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "apiVersion",
+                    "methods"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Describes this copy of Project Notes: today's date, the user (the project manager) and the user's own company.",
+            "effect": "read",
+            "name": "app.info",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "app_version": {
+                        "type": "string"
+                    },
+                    "managing_company": {
+                        "description": "The user's own company",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "type": [
+                            "object",
+                            "null"
+                        ]
+                    },
+                    "platform": {
+                        "type": "string"
+                    },
+                    "profile": {
+                        "type": "string"
+                    },
+                    "project_manager": {
+                        "description": "The person using Project Notes",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "type": [
+                            "object",
+                            "null"
+                        ]
+                    },
+                    "time_zone": {
+                        "type": "string"
+                    },
+                    "today": {
+                        "description": "Today in the user's time zone",
+                        "format": "date",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "today"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Finds text anywhere in projects, notes, items, comments, contacts and companies.",
+            "effect": "read",
+            "name": "search",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "cursor": {
+                        "description": "next_cursor from the previous page",
+                        "type": "string"
+                    },
+                    "entities": {
+                        "description": "Only search these kinds of record",
+                        "items": {
+                            "enum": [
+                                "companies",
+                                "contacts",
+                                "projects",
+                                "project_team",
+                                "project_locations",
+                                "project_notes",
+                                "meeting_attendees",
+                                "item_tracker",
+                                "item_tracker_updates",
+                                "status_report_items",
+                                "project_email_audiences"
+                            ],
+                            "type": "string"
+                        },
+                        "maxItems": 20,
+                        "type": "array"
+                    },
+                    "limit": {
+                        "description": "Rows to return (default 25)",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "text": {
+                        "description": "Text to look for",
+                        "maxLength": 200,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "text"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "next_cursor": {
+                        "type": "string"
+                    },
+                    "results": {
+                        "items": {
+                            "properties": {
+                                "entity": {
+                                    "description": "Kind of record",
+                                    "enum": [
+                                        "companies",
+                                        "contacts",
+                                        "projects",
+                                        "project_team",
+                                        "project_locations",
+                                        "project_notes",
+                                        "meeting_attendees",
+                                        "item_tracker",
+                                        "item_tracker_updates",
+                                        "status_report_items",
+                                        "project_email_audiences"
+                                    ],
+                                    "type": "string"
+                                },
+                                "field": {
+                                    "description": "Where the text was found",
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "internal": {
+                                    "description": "From an internal note or item",
+                                    "type": "boolean"
+                                },
+                                "item_name": {
+                                    "type": "string"
+                                },
+                                "note_title": {
+                                    "type": "string"
+                                },
+                                "project_name": {
+                                    "type": "string"
+                                },
+                                "project_number": {
+                                    "type": "string"
+                                },
+                                "snippet": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "results"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Lists projects, active ones unless a status is given.",
+            "effect": "read",
+            "name": "projects.list",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "company": {
+                        "description": "Company ID or exact name",
+                        "type": "string"
+                    },
+                    "cursor": {
+                        "description": "next_cursor from the previous page",
+                        "type": "string"
+                    },
+                    "limit": {
+                        "description": "Rows to return (default 25)",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "status": {
+                        "description": "Project status (default Active)",
+                        "enum": [
+                            "Active",
+                            "Closed",
+                            "all"
+                        ],
+                        "type": "string"
+                    },
+                    "text": {
+                        "description": "Text in the project number or name",
+                        "maxLength": 200,
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "next_cursor": {
+                        "description": "Pass as cursor to get the next page. Absent on the last page",
+                        "type": "string"
+                    },
+                    "projects": {
+                        "items": {
+                            "properties": {
+                                "actual": {
+                                    "description": "Actual cost",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "bac": {
+                                    "description": "Budget at completion",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "bcwp": {
+                                    "description": "Budgeted cost of work performed",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "bcws": {
+                                    "description": "Budgeted cost of work scheduled",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "budget": {
+                                    "description": "Budget",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "company": {
+                                    "description": "The company the project is for",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "cpi": {
+                                    "description": "Cost performance index",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "cv": {
+                                    "description": "Cost variance, percent",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "eac": {
+                                    "description": "Estimate at completion",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "invoicing_overdue": {
+                                    "description": "An invoice is overdue",
+                                    "type": "boolean"
+                                },
+                                "invoicing_period": {
+                                    "description": "How often the project is invoiced",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "last_invoice_date": {
+                                    "description": "Date of the last invoice",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "last_status_date": {
+                                    "description": "Date of the last status report",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "description": "Project name",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "number": {
+                                    "description": "Project number, unique",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "percent_complete": {
+                                    "description": "Percent complete",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "percent_consumed": {
+                                    "description": "Percent of the budget consumed",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "primary_contact": {
+                                    "description": "Primary contact",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "description": "Project status",
+                                    "enum": [
+                                        "Active",
+                                        "Closed",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "status_overdue": {
+                                    "description": "A status report is overdue",
+                                    "type": "boolean"
+                                },
+                                "status_report_period": {
+                                    "description": "How often status is reported",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "sv": {
+                                    "description": "Schedule variance, percent",
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "projects"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Returns one project with its budget, team, locations, status report items, email audiences, open items and most recent notes.",
+            "effect": "read",
+            "name": "projects.get",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "project": {
+                        "description": "Project ID or project number",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "project"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "email_audiences": {
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "description": "Name of the email audience",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "locations": {
+                        "items": {
+                            "properties": {
+                                "description": {
+                                    "description": "Description",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "path": {
+                                    "description": "Path or web address",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "description": "Kind of location",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "more_open_items": {
+                        "description": "There are more; use items.list",
+                        "type": "boolean"
+                    },
+                    "open_items": {
+                        "description": "New and assigned items, at most 100",
+                        "items": {
+                            "properties": {
+                                "assigned_to": {
+                                    "description": "Who the item is assigned to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "date_due": {
+                                    "description": "Due date",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date_identified": {
+                                    "description": "When the item was raised",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date_resolved": {
+                                    "description": "When the item was resolved",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "description": {
+                                    "description": "Description",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "identified_by": {
+                                    "description": "Who raised the item",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "internal": {
+                                    "description": "Marked internal: leave it out of anything written for a customer",
+                                    "type": "boolean"
+                                },
+                                "last_update": {
+                                    "description": "When the item last changed",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "description": "Short name, unique within the project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "note": {
+                                    "description": "The meeting an action item came from",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "number": {
+                                    "description": "Item number, unique within the project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "overdue": {
+                                    "description": "Past its due date and still open",
+                                    "type": "boolean"
+                                },
+                                "priority": {
+                                    "description": "Priority",
+                                    "enum": [
+                                        "Low",
+                                        "Medium",
+                                        "High",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "project": {
+                                    "description": "The project the item belongs to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "description": "Status",
+                                    "enum": [
+                                        "Assigned",
+                                        "Defered",
+                                        "New",
+                                        "Resolved",
+                                        "Cancelled",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "type": {
+                                    "description": "Tracker item, or action item from a meeting",
+                                    "enum": [
+                                        "Tracker",
+                                        "Action",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "project": {
+                        "properties": {
+                            "actual": {
+                                "description": "Actual cost",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "bac": {
+                                "description": "Budget at completion",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "bcwp": {
+                                "description": "Budgeted cost of work performed",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "bcws": {
+                                "description": "Budgeted cost of work scheduled",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "budget": {
+                                "description": "Budget",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "company": {
+                                "description": "The company the project is for",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "cpi": {
+                                "description": "Cost performance index",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "cv": {
+                                "description": "Cost variance, percent",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "eac": {
+                                "description": "Estimate at completion",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "invoicing_overdue": {
+                                "description": "An invoice is overdue",
+                                "type": "boolean"
+                            },
+                            "invoicing_period": {
+                                "description": "How often the project is invoiced",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "last_invoice_date": {
+                                "description": "Date of the last invoice",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "last_status_date": {
+                                "description": "Date of the last status report",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "description": "Project name",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "number": {
+                                "description": "Project number, unique",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "percent_complete": {
+                                "description": "Percent complete",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "percent_consumed": {
+                                "description": "Percent of the budget consumed",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "primary_contact": {
+                                "description": "Primary contact",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "status": {
+                                "description": "Project status",
+                                "enum": [
+                                    "Active",
+                                    "Closed",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status_overdue": {
+                                "description": "A status report is overdue",
+                                "type": "boolean"
+                            },
+                            "status_report_period": {
+                                "description": "How often status is reported",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sv": {
+                                "description": "Schedule variance, percent",
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "recent_notes": {
+                        "description": "The 10 latest, without their text",
+                        "items": {
+                            "properties": {
+                                "body": {
+                                    "description": "The note as Markdown",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date": {
+                                    "description": "Date of the meeting or note",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "internal": {
+                                    "description": "Marked internal: leave it out of anything written for a customer",
+                                    "type": "boolean"
+                                },
+                                "project": {
+                                    "description": "The project the note belongs to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "description": "Title",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "status_report_items": {
+                        "items": {
+                            "properties": {
+                                "category": {
+                                    "description": "Category",
+                                    "enum": [
+                                        "In Progress",
+                                        "Completed",
+                                        "Starting",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "description": {
+                                    "description": "Description",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "team": {
+                        "items": {
+                            "properties": {
+                                "company": {
+                                    "description": "The member's company",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "contact": {
+                                    "description": "The team member",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "email": {
+                                    "description": "Email address",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "receives_status_report": {
+                                    "description": "Gets the status report",
+                                    "type": "boolean"
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "role": {
+                                    "description": "Role on this project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "project"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Lists notes and meetings, newest first, without their text.",
+            "effect": "read",
+            "name": "notes.list",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "cursor": {
+                        "description": "next_cursor from the previous page",
+                        "type": "string"
+                    },
+                    "from": {
+                        "description": "On or after this date",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "limit": {
+                        "description": "Rows to return (default 25)",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "project": {
+                        "description": "Project ID or project number",
+                        "type": "string"
+                    },
+                    "to": {
+                        "description": "On or before this date",
+                        "format": "date",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "next_cursor": {
+                        "description": "Pass as cursor to get the next page. Absent on the last page",
+                        "type": "string"
+                    },
+                    "notes": {
+                        "items": {
+                            "properties": {
+                                "body": {
+                                    "description": "The note as Markdown",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date": {
+                                    "description": "Date of the meeting or note",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "internal": {
+                                    "description": "Marked internal: leave it out of anything written for a customer",
+                                    "type": "boolean"
+                                },
+                                "project": {
+                                    "description": "The project the note belongs to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "title": {
+                                    "description": "Title",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "notes"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Returns one note as Markdown with its attendees and action items.",
+            "effect": "read",
+            "name": "notes.get",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "description": "Record ID",
+                        "type": "string"
+                    },
+                    "offset": {
+                        "description": "Where to continue a long note, from next_offset",
+                        "minimum": 0,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "action_items": {
+                        "items": {
+                            "properties": {
+                                "assigned_to": {
+                                    "description": "Who the item is assigned to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "date_due": {
+                                    "description": "Due date",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date_identified": {
+                                    "description": "When the item was raised",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date_resolved": {
+                                    "description": "When the item was resolved",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "description": {
+                                    "description": "Description",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "identified_by": {
+                                    "description": "Who raised the item",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "internal": {
+                                    "description": "Marked internal: leave it out of anything written for a customer",
+                                    "type": "boolean"
+                                },
+                                "last_update": {
+                                    "description": "When the item last changed",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "description": "Short name, unique within the project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "note": {
+                                    "description": "The meeting an action item came from",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "number": {
+                                    "description": "Item number, unique within the project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "overdue": {
+                                    "description": "Past its due date and still open",
+                                    "type": "boolean"
+                                },
+                                "priority": {
+                                    "description": "Priority",
+                                    "enum": [
+                                        "Low",
+                                        "Medium",
+                                        "High",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "project": {
+                                    "description": "The project the item belongs to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "description": "Status",
+                                    "enum": [
+                                        "Assigned",
+                                        "Defered",
+                                        "New",
+                                        "Resolved",
+                                        "Cancelled",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "type": {
+                                    "description": "Tracker item, or action item from a meeting",
+                                    "enum": [
+                                        "Tracker",
+                                        "Action",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "attendees": {
+                        "items": {
+                            "properties": {
+                                "company": {
+                                    "description": "The attendee's company",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "contact": {
+                                    "description": "The attendee",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "email": {
+                                    "description": "Email address",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "next_offset": {
+                        "type": "integer"
+                    },
+                    "note": {
+                        "properties": {
+                            "body": {
+                                "description": "The note as Markdown",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date": {
+                                "description": "Date of the meeting or note",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "internal": {
+                                "description": "Marked internal: leave it out of anything written for a customer",
+                                "type": "boolean"
+                            },
+                            "project": {
+                                "description": "The project the note belongs to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "title": {
+                                "description": "Title",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "truncated": {
+                        "description": "The text continues; call again with next_offset",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "note",
+                    "truncated"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Adds a note or meeting to a project. The project manager is added as an attendee, as in the app.",
+            "effect": "add",
+            "name": "notes.create",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "attendees": {
+                        "description": "Who attended",
+                        "items": {
+                            "description": "Contact ID or exact name",
+                            "type": "string"
+                        },
+                        "maxItems": 200,
+                        "type": "array"
+                    },
+                    "body": {
+                        "description": "The note as Markdown. Raw HTML and images are not supported",
+                        "maxLength": 500000,
+                        "type": "string"
+                    },
+                    "date": {
+                        "description": "Date (default today)",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "internal": {
+                        "description": "Mark the note internal",
+                        "type": "boolean"
+                    },
+                    "project": {
+                        "description": "Project ID or project number",
+                        "type": "string"
+                    },
+                    "title": {
+                        "description": "Title",
+                        "maxLength": 500,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "project",
+                    "title"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "duplicate": {
+                        "description": "The same call was already made in the last 10 minutes; this is that record",
+                        "type": "boolean"
+                    },
+                    "note": {
+                        "properties": {
+                            "body": {
+                                "description": "The note as Markdown",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date": {
+                                "description": "Date of the meeting or note",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "internal": {
+                                "description": "Marked internal: leave it out of anything written for a customer",
+                                "type": "boolean"
+                            },
+                            "project": {
+                                "description": "The project the note belongs to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "title": {
+                                "description": "Title",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "revision": {
+                        "description": "The record's new revision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "note",
+                    "revision"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Adds Markdown to the end of a note. The existing text is not changed.",
+            "effect": "add",
+            "name": "notes.append",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "body": {
+                        "description": "The Markdown to add",
+                        "maxLength": 500000,
+                        "type": "string"
+                    },
+                    "id": {
+                        "description": "Record ID",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "description": "The revision from when the record was last read",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "body",
+                    "revision"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "note": {
+                        "properties": {
+                            "body": {
+                                "description": "The note as Markdown",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date": {
+                                "description": "Date of the meeting or note",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "internal": {
+                                "description": "Marked internal: leave it out of anything written for a customer",
+                                "type": "boolean"
+                            },
+                            "project": {
+                                "description": "The project the note belongs to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "title": {
+                                "description": "Title",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "revision": {
+                        "description": "The record's new revision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "note",
+                    "revision"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Lists tracker and action items.",
+            "effect": "read",
+            "name": "items.list",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "assigned_to": {
+                        "description": "Contact ID or exact name",
+                        "type": "string"
+                    },
+                    "cursor": {
+                        "description": "next_cursor from the previous page",
+                        "type": "string"
+                    },
+                    "due_before": {
+                        "description": "Due before this date",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "limit": {
+                        "description": "Rows to return (default 25)",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "project": {
+                        "description": "Project ID or project number",
+                        "type": "string"
+                    },
+                    "status": {
+                        "description": "Only these statuses. Open items are New and Assigned",
+                        "items": {
+                            "description": "Item status",
+                            "enum": [
+                                "Assigned",
+                                "Defered",
+                                "New",
+                                "Resolved",
+                                "Cancelled"
+                            ],
+                            "type": "string"
+                        },
+                        "maxItems": 10,
+                        "type": "array"
+                    },
+                    "text": {
+                        "description": "Text in the item's name or description",
+                        "maxLength": 200,
+                        "type": "string"
+                    },
+                    "type": {
+                        "description": "Kind of item",
+                        "enum": [
+                            "Tracker",
+                            "Action"
+                        ],
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "items": {
+                        "items": {
+                            "properties": {
+                                "assigned_to": {
+                                    "description": "Who the item is assigned to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "date_due": {
+                                    "description": "Due date",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date_identified": {
+                                    "description": "When the item was raised",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date_resolved": {
+                                    "description": "When the item was resolved",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "description": {
+                                    "description": "Description",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "identified_by": {
+                                    "description": "Who raised the item",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "internal": {
+                                    "description": "Marked internal: leave it out of anything written for a customer",
+                                    "type": "boolean"
+                                },
+                                "last_update": {
+                                    "description": "When the item last changed",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "description": "Short name, unique within the project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "note": {
+                                    "description": "The meeting an action item came from",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "number": {
+                                    "description": "Item number, unique within the project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "overdue": {
+                                    "description": "Past its due date and still open",
+                                    "type": "boolean"
+                                },
+                                "priority": {
+                                    "description": "Priority",
+                                    "enum": [
+                                        "Low",
+                                        "Medium",
+                                        "High",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "project": {
+                                    "description": "The project the item belongs to",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "description": "Status",
+                                    "enum": [
+                                        "Assigned",
+                                        "Defered",
+                                        "New",
+                                        "Resolved",
+                                        "Cancelled",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "type": {
+                                    "description": "Tracker item, or action item from a meeting",
+                                    "enum": [
+                                        "Tracker",
+                                        "Action",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "next_cursor": {
+                        "description": "Pass as cursor to get the next page. Absent on the last page",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "items"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Returns one item with its comments, newest first. Give its ID, or its project and number.",
+            "effect": "read",
+            "name": "items.get",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "description": "Record ID",
+                        "type": "string"
+                    },
+                    "number": {
+                        "description": "Item number",
+                        "type": "string"
+                    },
+                    "project": {
+                        "description": "Project ID or project number",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "comments": {
+                        "items": {
+                            "properties": {
+                                "comment": {
+                                    "description": "The comment",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "date": {
+                                    "description": "Date of the comment",
+                                    "format": "date",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "item": {
+                                    "description": "The item the comment is on",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "number": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "updated_by": {
+                                    "description": "Who made the comment",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "item": {
+                        "properties": {
+                            "assigned_to": {
+                                "description": "Who the item is assigned to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "date_due": {
+                                "description": "Due date",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_identified": {
+                                "description": "When the item was raised",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_resolved": {
+                                "description": "When the item was resolved",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "description": {
+                                "description": "Description",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "identified_by": {
+                                "description": "Who raised the item",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "internal": {
+                                "description": "Marked internal: leave it out of anything written for a customer",
+                                "type": "boolean"
+                            },
+                            "last_update": {
+                                "description": "When the item last changed",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "description": "Short name, unique within the project",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "note": {
+                                "description": "The meeting an action item came from",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "number": {
+                                "description": "Item number, unique within the project",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "overdue": {
+                                "description": "Past its due date and still open",
+                                "type": "boolean"
+                            },
+                            "priority": {
+                                "description": "Priority",
+                                "enum": [
+                                    "Low",
+                                    "Medium",
+                                    "High",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "project": {
+                                "description": "The project the item belongs to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "status": {
+                                "description": "Status",
+                                "enum": [
+                                    "Assigned",
+                                    "Defered",
+                                    "New",
+                                    "Resolved",
+                                    "Cancelled",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "description": "Tracker item, or action item from a meeting",
+                                "enum": [
+                                    "Tracker",
+                                    "Action",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "item"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Adds a tracker item to a project, or an action item to a meeting when a note is given. The number is assigned automatically.",
+            "effect": "add",
+            "name": "items.create",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "assigned_to": {
+                        "description": "Contact ID or exact name",
+                        "type": "string"
+                    },
+                    "date_due": {
+                        "description": "Due date",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "description": {
+                        "description": "Description",
+                        "maxLength": 100000,
+                        "type": "string"
+                    },
+                    "internal": {
+                        "description": "Mark the item internal",
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "description": "Short name, unique within the project",
+                        "maxLength": 500,
+                        "type": "string"
+                    },
+                    "note": {
+                        "description": "Note ID of the meeting an action item came from",
+                        "type": "string"
+                    },
+                    "priority": {
+                        "description": "Priority (default High)",
+                        "enum": [
+                            "Low",
+                            "Medium",
+                            "High"
+                        ],
+                        "type": "string"
+                    },
+                    "project": {
+                        "description": "Project ID or project number",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "duplicate": {
+                        "description": "The same call was already made in the last 10 minutes; this is that record",
+                        "type": "boolean"
+                    },
+                    "item": {
+                        "properties": {
+                            "assigned_to": {
+                                "description": "Who the item is assigned to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "date_due": {
+                                "description": "Due date",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_identified": {
+                                "description": "When the item was raised",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_resolved": {
+                                "description": "When the item was resolved",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "description": {
+                                "description": "Description",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "identified_by": {
+                                "description": "Who raised the item",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "internal": {
+                                "description": "Marked internal: leave it out of anything written for a customer",
+                                "type": "boolean"
+                            },
+                            "last_update": {
+                                "description": "When the item last changed",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "description": "Short name, unique within the project",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "note": {
+                                "description": "The meeting an action item came from",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "number": {
+                                "description": "Item number, unique within the project",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "overdue": {
+                                "description": "Past its due date and still open",
+                                "type": "boolean"
+                            },
+                            "priority": {
+                                "description": "Priority",
+                                "enum": [
+                                    "Low",
+                                    "Medium",
+                                    "High",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "project": {
+                                "description": "The project the item belongs to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "status": {
+                                "description": "Status",
+                                "enum": [
+                                    "Assigned",
+                                    "Defered",
+                                    "New",
+                                    "Resolved",
+                                    "Cancelled",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "description": "Tracker item, or action item from a meeting",
+                                "enum": [
+                                    "Tracker",
+                                    "Action",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "revision": {
+                        "description": "The record's new revision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "item",
+                    "revision"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Changes the given fields of an item. Resolving it sets the resolved date, and assigning a New item makes it Assigned, as in the app.",
+            "effect": "change",
+            "name": "items.update",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "changes": {
+                        "additionalProperties": false,
+                        "description": "Only the fields to change. null clears a field",
+                        "properties": {
+                            "assigned_to": {
+                                "description": "Contact ID or exact name",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_due": {
+                                "description": "Due date",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_identified": {
+                                "description": "When the item was raised",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_resolved": {
+                                "description": "When it was resolved. Set automatically with the status",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "description": {
+                                "description": "Description",
+                                "maxLength": 100000,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "identified_by": {
+                                "description": "Contact ID or exact name",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "internal": {
+                                "description": "Internal",
+                                "type": "boolean"
+                            },
+                            "name": {
+                                "description": "Short name",
+                                "maxLength": 500,
+                                "type": "string"
+                            },
+                            "priority": {
+                                "description": "Priority",
+                                "enum": [
+                                    "Low",
+                                    "Medium",
+                                    "High"
+                                ],
+                                "type": "string"
+                            },
+                            "status": {
+                                "description": "Item status",
+                                "enum": [
+                                    "Assigned",
+                                    "Defered",
+                                    "New",
+                                    "Resolved",
+                                    "Cancelled"
+                                ],
+                                "type": "string"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "id": {
+                        "description": "Record ID",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "description": "The revision from when the record was last read",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "changes",
+                    "revision"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "item": {
+                        "properties": {
+                            "assigned_to": {
+                                "description": "Who the item is assigned to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "date_due": {
+                                "description": "Due date",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_identified": {
+                                "description": "When the item was raised",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date_resolved": {
+                                "description": "When the item was resolved",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "description": {
+                                "description": "Description",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "identified_by": {
+                                "description": "Who raised the item",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "internal": {
+                                "description": "Marked internal: leave it out of anything written for a customer",
+                                "type": "boolean"
+                            },
+                            "last_update": {
+                                "description": "When the item last changed",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "description": "Short name, unique within the project",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "note": {
+                                "description": "The meeting an action item came from",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "number": {
+                                "description": "Item number, unique within the project",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "overdue": {
+                                "description": "Past its due date and still open",
+                                "type": "boolean"
+                            },
+                            "priority": {
+                                "description": "Priority",
+                                "enum": [
+                                    "Low",
+                                    "Medium",
+                                    "High",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "project": {
+                                "description": "The project the item belongs to",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "status": {
+                                "description": "Status",
+                                "enum": [
+                                    "Assigned",
+                                    "Defered",
+                                    "New",
+                                    "Resolved",
+                                    "Cancelled",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "description": "Tracker item, or action item from a meeting",
+                                "enum": [
+                                    "Tracker",
+                                    "Action",
+                                    null
+                                ],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "revision": {
+                        "description": "The record's new revision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "item",
+                    "revision"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Adds a comment to an item, dated today and made by the project manager.",
+            "effect": "add",
+            "name": "items.comment",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "comment": {
+                        "description": "The comment, as plain text",
+                        "maxLength": 100000,
+                        "type": "string"
+                    },
+                    "id": {
+                        "description": "Record ID",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "comment"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "comment": {
+                        "properties": {
+                            "comment": {
+                                "description": "The comment",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date": {
+                                "description": "Date of the comment",
+                                "format": "date",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "item": {
+                                "description": "The item the comment is on",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "number": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "updated_by": {
+                                "description": "Who made the comment",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "duplicate": {
+                        "description": "The same call was already made in the last 10 minutes; this is that record",
+                        "type": "boolean"
+                    },
+                    "revision": {
+                        "description": "The record's new revision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "comment",
+                    "revision"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Lists contacts.",
+            "effect": "read",
+            "name": "contacts.list",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "company": {
+                        "description": "Company ID or exact name",
+                        "type": "string"
+                    },
+                    "cursor": {
+                        "description": "next_cursor from the previous page",
+                        "type": "string"
+                    },
+                    "limit": {
+                        "description": "Rows to return (default 25)",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "project": {
+                        "description": "Only this project's team. Project ID or project number",
+                        "type": "string"
+                    },
+                    "text": {
+                        "description": "Text in the name or email address",
+                        "maxLength": 200,
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "contacts": {
+                        "items": {
+                            "properties": {
+                                "cell_phone": {
+                                    "description": "Cell phone",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "company": {
+                                    "description": "The company the contact works for",
+                                    "properties": {
+                                        "id": {
+                                            "description": "Record ID",
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id"
+                                    ],
+                                    "type": [
+                                        "object",
+                                        "null"
+                                    ]
+                                },
+                                "email": {
+                                    "description": "Email address",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "description": "Full name, unique among contacts",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "office_phone": {
+                                    "description": "Office phone",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                },
+                                "role": {
+                                    "description": "Role or job title",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "next_cursor": {
+                        "description": "Pass as cursor to get the next page. Absent on the last page",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contacts"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Returns one contact and the projects they are on.",
+            "effect": "read",
+            "name": "contacts.get",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "contact": {
+                        "description": "Contact ID or exact name",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contact"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "contact": {
+                        "properties": {
+                            "cell_phone": {
+                                "description": "Cell phone",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "company": {
+                                "description": "The company the contact works for",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "email": {
+                                "description": "Email address",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "name": {
+                                "description": "Full name, unique among contacts",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "office_phone": {
+                                "description": "Office phone",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "role": {
+                                "description": "Role or job title",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "projects": {
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "Project ID",
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "number": {
+                                    "type": "string"
+                                },
+                                "role": {
+                                    "description": "Role on the project",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "contact"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Adds a contact. Names are unique.",
+            "effect": "add",
+            "name": "contacts.create",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "cell_phone": {
+                        "description": "Cell phone",
+                        "maxLength": 100,
+                        "type": "string"
+                    },
+                    "company": {
+                        "description": "ID or exact name of a company that already exists",
+                        "type": "string"
+                    },
+                    "email": {
+                        "description": "Email address",
+                        "maxLength": 500,
+                        "type": "string"
+                    },
+                    "name": {
+                        "description": "Full name",
+                        "maxLength": 500,
+                        "type": "string"
+                    },
+                    "office_phone": {
+                        "description": "Office phone",
+                        "maxLength": 100,
+                        "type": "string"
+                    },
+                    "role": {
+                        "description": "Role or job title",
+                        "maxLength": 500,
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "contact": {
+                        "properties": {
+                            "cell_phone": {
+                                "description": "Cell phone",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "company": {
+                                "description": "The company the contact works for",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "email": {
+                                "description": "Email address",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "name": {
+                                "description": "Full name, unique among contacts",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "office_phone": {
+                                "description": "Office phone",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "role": {
+                                "description": "Role or job title",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "duplicate": {
+                        "description": "The same call was already made in the last 10 minutes; this is that record",
+                        "type": "boolean"
+                    },
+                    "revision": {
+                        "description": "The record's new revision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contact",
+                    "revision"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Changes the given fields of a contact.",
+            "effect": "change",
+            "name": "contacts.update",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "changes": {
+                        "additionalProperties": false,
+                        "description": "Only the fields to change. null clears a field",
+                        "properties": {
+                            "cell_phone": {
+                                "description": "Cell phone",
+                                "maxLength": 100,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "company": {
+                                "description": "ID or exact name of a company that already exists",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "email": {
+                                "description": "Email address",
+                                "maxLength": 500,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "description": "Full name",
+                                "maxLength": 500,
+                                "type": "string"
+                            },
+                            "office_phone": {
+                                "description": "Office phone",
+                                "maxLength": 100,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "role": {
+                                "description": "Role or job title",
+                                "maxLength": 500,
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "id": {
+                        "description": "Record ID",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "description": "The revision from when the record was last read",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "changes",
+                    "revision"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "contact": {
+                        "properties": {
+                            "cell_phone": {
+                                "description": "Cell phone",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "company": {
+                                "description": "The company the contact works for",
+                                "properties": {
+                                    "id": {
+                                        "description": "Record ID",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ],
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "email": {
+                                "description": "Email address",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "id": {
+                                "description": "Record ID",
+                                "type": "string"
+                            },
+                            "name": {
+                                "description": "Full name, unique among contacts",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "office_phone": {
+                                "description": "Office phone",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "revision": {
+                                "description": "Pass this back when changing or deleting the record",
+                                "type": "string"
+                            },
+                            "role": {
+                                "description": "Role or job title",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id"
+                        ],
+                        "type": "object"
+                    },
+                    "revision": {
+                        "description": "The record's new revision",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "contact",
+                    "revision"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Lists companies.",
+            "effect": "read",
+            "name": "companies.list",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "cursor": {
+                        "description": "next_cursor from the previous page",
+                        "type": "string"
+                    },
+                    "limit": {
+                        "description": "Rows to return (default 25)",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "text": {
+                        "description": "Text in the name",
+                        "maxLength": 200,
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "companies": {
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "description": "Record ID",
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "description": "Company name",
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "revision": {
+                                    "description": "Pass this back when changing or deleting the record",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id"
+                            ],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "next_cursor": {
+                        "description": "Pass as cursor to get the next page. Absent on the last page",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "companies"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Deletes one record and everything it owns: a project's notes, items and team, or a note's action items. When it owns anything, the first call fails with confirmation-required and the number of records; tell the user, then call again with expected_count. The result's deletion_id can undo it.",
+            "effect": "delete",
+            "name": "records.delete",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "entity": {
+                        "description": "Kind of record",
+                        "enum": [
+                            "companies",
+                            "contacts",
+                            "projects",
+                            "project_team",
+                            "project_locations",
+                            "project_notes",
+                            "meeting_attendees",
+                            "item_tracker",
+                            "item_tracker_updates",
+                            "status_report_items",
+                            "project_email_audiences"
+                        ],
+                        "type": "string"
+                    },
+                    "expected_count": {
+                        "description": "The count from confirmation-required",
+                        "minimum": 1,
+                        "type": "integer"
+                    },
+                    "id": {
+                        "description": "Record ID",
+                        "type": "string"
+                    },
+                    "revision": {
+                        "description": "The revision from when the record was last read",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "entity",
+                    "id",
+                    "revision"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "affected": {
+                        "additionalProperties": {
+                            "type": "integer"
+                        },
+                        "description": "Number of records by kind",
+                        "type": "object"
+                    },
+                    "deletion_id": {
+                        "description": "Pass to records.restore to undo this",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "deletion_id",
+                    "affected"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Undoes one records.delete from the last 90 days, bringing back exactly what it removed.",
+            "effect": "restore",
+            "name": "records.restore",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "deletion_id": {
+                        "description": "From records.delete or deletions.list",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "deletion_id"
+                ],
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "entity": {
+                        "enum": [
+                            "companies",
+                            "contacts",
+                            "projects",
+                            "project_team",
+                            "project_locations",
+                            "project_notes",
+                            "meeting_attendees",
+                            "item_tracker",
+                            "item_tracker_updates",
+                            "status_report_items",
+                            "project_email_audiences"
+                        ],
+                        "type": "string"
+                    },
+                    "id": {
+                        "type": "string"
+                    },
+                    "renumbered_items": {
+                        "description": "Items whose number had been reused",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "new_number": {
+                                    "type": "string"
+                                },
+                                "old_number": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "restored": {
+                        "additionalProperties": {
+                            "type": "integer"
+                        },
+                        "description": "Number of records by kind",
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "entity",
+                    "id",
+                    "restored"
+                ],
+                "type": "object"
+            }
+        },
+        {
+            "description": "Lists deletes made through the API that can still be restored, newest first.",
+            "effect": "read",
+            "name": "deletions.list",
+            "params": {
+                "additionalProperties": false,
+                "properties": {
+                    "cursor": {
+                        "description": "next_cursor from the previous page",
+                        "type": "string"
+                    },
+                    "entity": {
+                        "description": "Kind of record",
+                        "enum": [
+                            "companies",
+                            "contacts",
+                            "projects",
+                            "project_team",
+                            "project_locations",
+                            "project_notes",
+                            "meeting_attendees",
+                            "item_tracker",
+                            "item_tracker_updates",
+                            "status_report_items",
+                            "project_email_audiences"
+                        ],
+                        "type": "string"
+                    },
+                    "from": {
+                        "description": "Deleted on or after this date",
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "limit": {
+                        "description": "Rows to return (default 25)",
+                        "maximum": 100,
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "result": {
+                "properties": {
+                    "deletions": {
+                        "items": {
+                            "properties": {
+                                "client": {
+                                    "type": "string"
+                                },
+                                "count": {
+                                    "description": "Records removed",
+                                    "type": "integer"
+                                },
+                                "deleted_at": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                },
+                                "deletion_id": {
+                                    "type": "string"
+                                },
+                                "entity": {
+                                    "enum": [
+                                        "companies",
+                                        "contacts",
+                                        "projects",
+                                        "project_team",
+                                        "project_locations",
+                                        "project_notes",
+                                        "meeting_attendees",
+                                        "item_tracker",
+                                        "item_tracker_updates",
+                                        "status_report_items",
+                                        "project_email_audiences"
+                                    ],
+                                    "type": "string"
+                                },
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                }
+                            },
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "next_cursor": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "deletions"
+                ],
+                "type": "object"
+            }
+        }
+    ]
+}

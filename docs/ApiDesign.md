@@ -1,6 +1,28 @@
 # Local API design
 
-Branch: `feature/API`. Prepared: 2026-12-27. Status: draft for review, nothing implemented.
+Branch: `feature/API`. Prepared: 2026-12-27. Status: implemented 2026-12-27 (all phases). See "Implementation status" for what was not verified and where the build differs from the plan.
+
+## Implementation status
+
+The API is in `ProjectNotesApi/`, with the app's side in `DesktopAppControllerApi.cpp`. `tst_api` covers the methods, the socket and a Python client that shares no code with the app; `tst_uismoke` covers the Preferences option and records that change while they are open.
+
+What the build settled or changed:
+
+- **Open records.** The risk was real: the note page keeps unsaved text and a row number. Before a client changes a record that is on screen, the page now saves what has been typed. If that changes the record, the client gets `conflict` and nobody's text is lost. Afterwards every open page finds its row again and reloads, and the page of a deleted record closes.
+- **The database lock** is now recursive, and the API holds it for a whole transaction. Otherwise the GUI could take the lock between two statements and then wait on the transaction it was blocking, until the user's own save timed out.
+- **IDs must match exactly.** `DataService` ignores case when it compares IDs, but the write path does not, so an ID in the wrong case would have inserted a stray record.
+- **Socket location on macOS.** The socket is in the data folder, because macOS removes old files from the temporary folder.
+- **Primary project folder.** Deleting a location clears the project's link to it. Restore puts the link back.
+- **References that were already broken** before a delete do not block its restore.
+- **Team members who attended a meeting** can still be deleted, as in the app. The check meant to prevent it names a column `meeting_attendees` does not have; it used to log an SQL error, and is now skipped.
+- **More error codes:** `failed` and `hello-required`.
+- **The outside client in the tests is Python**, not Node.
+
+Not verified:
+
+- Windows and Linux builds. The code has been built and run on macOS only.
+- Where the endpoint file of a Microsoft Store build ends up.
+- Restoring a record on one device and seeing it return on another through cloud sync. The restored rows are queued for sync, which the tests check.
 
 ## Goal
 
@@ -107,7 +129,7 @@ The unescaped key also affects plugins and XML import, so it deserves its own fi
 ### Transport
 
 - One JSON-RPC 2.0 message per line, UTF-8, no batches.
-- `QLocalServer::UserAccessOption` restricts the socket to the current user. The name is derived the way `thunderbirdBridgeSocket()` does it, plus the developer profile. On Linux it sits under `$XDG_RUNTIME_DIR/app/<app id>/`, which is reachable from inside and outside Flatpak.
+- `QLocalServer::UserAccessOption` restricts the socket to the current user. The name is derived the way `thunderbirdBridgeSocket()` does it, plus the developer profile. On Linux it sits under `$XDG_RUNTIME_DIR/app/<app id>/`, which is reachable from inside and outside Flatpak. On macOS it sits in the data folder.
 - The first call is `api.hello` with the client's name and the `apiVersion` it expects. The name appears in the application log. It is self-reported, so it never decides access.
 - Each AI application usually starts its own MCP server, so several connections at once are normal. Limits: 16 connections, 8 queued requests on each, 1 MiB per request. Requests run one at a time.
 - `DataService` holds the process-wide database lock while a query runs, so a slow query can stall the UI. Page limits keep queries short.
@@ -265,6 +287,8 @@ Malformed requests and unknown methods use the standard JSON-RPC codes. Everythi
 | `reference-blocked` | Other records still use this one; counts included |
 | `cannot-restore` | Something the record depends on is deleted |
 | `busy` | The database was locked, or too many requests are queued |
+| `hello-required` | `api.hello` has not been called on this connection |
+| `failed` | The database refused the operation |
 
 Messages are written so an assistant can correct itself, and a client can pass them on unchanged.
 
@@ -299,7 +323,7 @@ There is one switch for reading and writing together. A read-only mode can be ad
 4. **Delete and restore.** The `api_deletions` table and upgrade step, count confirmation, and the restore function. These ship together, so no release can delete without restore.
 5. **Documentation.** A user guide page, the Preferences page, and an API reference generated from the catalog.
 
-Tests join `tests/desktop/`, calling the service directly and through the socket. They must cover creates that collide with a unique key, IDs containing quotes, stale revisions, deleting and restoring every kind of record, each restore situation above, turning the option off mid-request, and several clients at once. One test uses a plain Node client with no Qt, to prove the contract works from outside.
+Tests join `tests/desktop/`, calling the service directly and through the socket. They must cover creates that collide with a unique key, IDs containing quotes, stale revisions, deleting and restoring every kind of record, each restore situation above, turning the option off mid-request, and several clients at once. One test uses a plain Python client with no Qt, to prove the contract works from outside.
 
 ## To verify
 
@@ -311,4 +335,4 @@ Tests join `tests/desktop/`, calling the service directly and through the socket
 
 ## Open questions
 
-None that block phase 1. The items under To verify are settled before the phases they name.
+None. See "Implementation status" for what is still to be verified.

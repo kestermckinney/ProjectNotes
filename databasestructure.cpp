@@ -14,12 +14,14 @@
 #include "databaseupgrade_v6_2_0.h"
 #include "databaseupgrade_v6_4_0.h"
 #include "databaseupgrade_v6_5_0.h"
+#include "databaseupgrade_v6_6_0.h"
 #include <QVersionNumber>
 
 bool DatabaseStructure::CreateDatabase()
 {
     // Create all tables and triggers
     db_CreateNewDatabase();
+    db_UpgradeStep_v6_6_0();
 
     // Create all views as final step
     db_CreateAllViews();
@@ -90,6 +92,10 @@ bool DatabaseStructure::UpgradeDatabase()
     // Also every launch: an older synced client can push the retired
     // project_folders setting back, and its folders still need moving.
     if (!db_UpgradeStep_v6_5_0()) {
+        db_CreateAllViews();
+        return false;
+    }
+    if (!db_UpgradeStep_v6_6_0()) {
         db_CreateAllViews();
         return false;
     }

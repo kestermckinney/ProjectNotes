@@ -2839,15 +2839,28 @@ void SqlQueryModel::deleteRelatedRecords(QVariant& keyval)
 // key (column 0); otherwise it is fetched from the record so multi-column and
 // non-primary-key references (e.g. project_people -> "is primary contact") work
 // the same for both the GUI and XML-import delete paths.
-bool SqlQueryModel::hasExternalReferences(const QVariant& keyValue)
+QList<QPair<QString, int>> SqlQueryModel::externalReferenceCounts(const QVariant& keyValue)
 {
     if (keyValue.isNull() || keyValue.toString().isEmpty())
-        return false;
+        return {};
 
+    QList<QPair<QString, int>> counts;
     for (int i = 0; i < m_relatedTable.size(); ++i)
     {
         if (m_relationExportable[i] == DBExportable)
             continue; // owned children are cascaded, not a blocking reference
+
+        // A relation can name a column the related list only computes, such as
+        // an attendee's project_id. The table has no such column to look in.
+        const QScopedPointer<SqlQueryModel> related(getDBOs()->createExportObject(m_relatedTable.at(i)));
+        bool storedColumns = true;
+        for (const QString& column : m_relatedColumns[i])
+        {
+            const int number = related ? related->getColumnNumber(column) : -1;
+            storedColumns = storedColumns && number >= 0 && (number == 0 || related->isEditable(number));
+        }
+        if (!storedColumns)
+            continue;
 
         QString where_clause;
 
@@ -2872,10 +2885,25 @@ bool SqlQueryModel::hasExternalReferences(const QVariant& keyValue)
             QString("select count(*) from %1 where %2 AND deleted = 0").arg(m_relatedTable.at(i), where_clause));
 
         if (cnt.toInt() > 0)
-            return true;
+            counts.append({m_relatedTable.at(i), cnt.toInt()});
     }
 
-    return false;
+    return counts;
+}
+
+void SqlQueryModel::applyDefaults(QVector<QVariant>& record, const QVariantMap& defaults)
+{
+    for (auto it = defaults.constBegin(); it != defaults.constEnd(); ++it)
+    {
+        const int column = getColumnNumber(it.key());
+        if (column >= 0 && column < record.size())
+            record[column] = it.value();
+    }
+}
+
+bool SqlQueryModel::hasExternalReferences(const QVariant& keyValue)
+{
+    return !externalReferenceCounts(keyValue).isEmpty();
 }
 
 // cascadeDeleteExportableChildren - recursively soft-delete a record's owned children.

@@ -137,6 +137,25 @@ ApplicationWindow {
         function onPluginNavigateRequested(dataType, dataId, fkId, dataKey) {
             root.openSearchResult(dataType, dataId, fkId, dataKey)
         }
+        // Another program is changing the record on screen through the API.
+        // Save what has been typed first, so neither change overwrites the other.
+        function onApiWriteStarting(entity, id) {
+            var it = contentStack.currentItem
+            if (!it || it.isNewRecord === true) return
+            if ([it.noteId, it.itemId, it.contactId, it.companyId, it.projectId].indexOf(id) >= 0)
+                root._saveCurrent()
+        }
+        function onApiRecordsChanged(records) {
+            for (var i = 0; i < contentStack.depth; ++i) {
+                var it = contentStack.get(i, StackView.ForceLoad)
+                if (it && typeof it._recordsChanged === "function")
+                    it._recordsChanged(records)
+            }
+            // Leave the page of a record that is gone, without saving it.
+            while (contentStack.depth > 1
+                   && records[root._pageRecord(contentStack.currentItem).key] === "deleted")
+                root._popAndRecrumb()
+        }
         function onErrorOccurred(title, message) {
             errorDialog.title = title
             errorLabel.text = message
@@ -379,7 +398,11 @@ ApplicationWindow {
     // Detail pages identify their record by these id properties; the checks
     // run most specific first, since note and item pages also carry projectId.
     function _reportCurrentView() {
-        var item = contentStack ? contentStack.currentItem : null
+        var shown = _pageRecord(contentStack ? contentStack.currentItem : null)
+        DesktopAppController.setCurrentView(root.currentSection, shown.entity, shown.key, "")
+    }
+
+    function _pageRecord(item) {
         var entity = "", key = ""
         if (item) {
             if (item.noteId !== undefined && item.noteId !== "") { entity = "project_notes"; key = item.noteId }
@@ -388,7 +411,7 @@ ApplicationWindow {
             else if (item.companyId !== undefined && item.companyId !== "") { entity = "companies"; key = item.companyId }
             else if (item.projectId !== undefined && item.projectId !== "") { entity = "projects"; key = item.projectId }
         }
-        DesktopAppController.setCurrentView(root.currentSection, entity, key, "")
+        return { entity: entity, key: key }
     }
     onCurrentSectionChanged: _reportCurrentView()
 

@@ -3,6 +3,7 @@
 
 #include "projectnotesmodel.h"
 #include "databaseobjects.h"
+#include "recorddefaults.h"
 #include "QLogger.h"
 #include "QLoggerWriter.h"
 
@@ -45,20 +46,8 @@ const QModelIndex ProjectNotesModel::newRecord(const QVariant* fkValue1, const Q
 {
     Q_UNUSED(fkValue2);
 
-    //qDebug() << "Adding a new note with fk1: " << *fkValue1;
-
     QVector<QVariant> qr = emptyrecord();
-
-    QVariant curdate = QDateTime::currentDateTime().toSecsSinceEpoch();
-
-    qr[1] = *fkValue1;
-    // A meeting starts untitled. The row is written as soon as the meeting is
-    // created (addProjectNote), before any title is typed, so the title goes in
-    // blank rather than absent — see setBlankInsteadOfNull() above. There is no
-    // unique index on note_title, so any number of meetings can sit untitled.
-    qr[2] = QString("");
-    qr[3] = curdate;
-    qr[5] = 0;
+    applyDefaults(qr, RecordDefaults::projectNote(fkValue1->toString()));
 
     return addRecord(qr);
 }

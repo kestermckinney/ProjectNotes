@@ -71,7 +71,10 @@ QStringList DatabaseObjects::file_types = {
 };
 
 DatabaseObjects global_DBObjects(nullptr);
-QReadWriteLock db_rwlock;
+// Recursive so that one thread can hold it across a whole transaction. The API
+// does: with the lock released between statements, the GUI could take it, then
+// wait for SQLite on a transaction that itself needs the lock to finish.
+QReadWriteLock db_rwlock(QReadWriteLock::Recursive);
 
 std::function<void(const QString&, const QString&)> DatabaseObjects::s_localSave;
 std::function<QString(const QString&)> DatabaseObjects::s_localLoad;
@@ -1215,10 +1218,10 @@ void DatabaseObjects::addDefaultPMToMeeting(const QString& noteId)
     execute(insert);
 
     // make sure displays get updated
-    global_DBObjects.pushRowChange("project_notes", noteId);
-    global_DBObjects.pushRowChange("project_people", guid2);
-    global_DBObjects.pushRowChange("meeting_attendees", guid);
-    global_DBObjects.updateDisplayData();
+    pushRowChange("project_notes", noteId);
+    pushRowChange("project_people", guid2);
+    pushRowChange("meeting_attendees", guid);
+    updateDisplayData();
 }
 
 // Push a new change; skips if exact duplicate already exists

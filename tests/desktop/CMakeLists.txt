@@ -52,6 +52,7 @@ qt_add_executable(tst_qmldesktop
     ${DESKTOP_DIR}/PluginUiController.cpp   ${DESKTOP_DIR}/PluginUiController.h
     ${DESKTOP_DIR}/DesktopPluginServices.cpp ${DESKTOP_DIR}/DesktopPluginServices.h
     ${DESKTOP_DIR}/DesktopAppControllerPlugins.cpp
+    ${DESKTOP_DIR}/DesktopAppControllerApi.cpp
     ${DESKTOP_DIR}/SecurityScopedBookmarks.cpp ${DESKTOP_DIR}/SecurityScopedBookmarks.h
     ${MOBILE_DIR}/TextFormatter.cpp         ${MOBILE_DIR}/TextFormatter.h
     ${ROOT_DIR}/credentialstore.cpp ${ROOT_DIR}/credentialstore.h
@@ -125,6 +126,7 @@ target_link_libraries(tst_qmldesktop PRIVATE
     ProjectNotesMeetings
     ProjectNotesContacts
     ProjectNotesPlugins
+    ProjectNotesApi
 )
 
 if(UNIX AND NOT APPLE AND NOT ANDROID)
@@ -266,6 +268,21 @@ target_compile_definitions(tst_pluginhost PRIVATE PN_TEST_FIXTURES="${CMAKE_CURR
                                                 PN_REPO_PLUGINS="${ROOT_DIR}/plugins"
                                                 PN_REPO_ROOT="${ROOT_DIR}")
 add_test(NAME pluginhost COMMAND tst_pluginhost)
+
+# The local API: methods, access from outside, delete and restore, and the
+# published catalog. test_api_client.py is a client without any Qt.
+add_executable(tst_api tst_api.cpp)
+target_include_directories(tst_api PRIVATE ${ROOT_DIR})
+target_link_libraries(tst_api PRIVATE Qt6::Core Qt6::Gui Qt6::Sql Qt6::Network Qt6::Test
+                      ProjectNotesApi ProjectNotesPlugins ProjectNotesCore)
+find_package(Python3 COMPONENTS Interpreter)
+target_compile_definitions(tst_api PRIVATE PN_REPO_ROOT="${ROOT_DIR}"
+    PN_PYTHON="${Python3_EXECUTABLE}" PN_API_CLIENT="${CMAKE_CURRENT_SOURCE_DIR}/test_api_client.py")
+add_test(NAME api COMMAND tst_api)
+set_tests_properties(api PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+if(Python3_EXECUTABLE)
+    add_test(NAME apireference COMMAND ${Python3_EXECUTABLE} ${ROOT_DIR}/docs/api/generate_reference.py --check)
+endif()
 
 add_executable(tst_communicationrepository tst_communicationrepository.cpp)
 target_link_libraries(tst_communicationrepository PRIVATE Qt6::Core Qt6::Sql Qt6::Test ProjectNotesEmail)

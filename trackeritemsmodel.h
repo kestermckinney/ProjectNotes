@@ -16,6 +16,7 @@ public:
     void prepareCopiedRecord(QVector<QVariant>& newrecord, const QModelIndex& sourceIndex) override;
 
     QVariant getNextItemNumber(const QVariant& projectId);
+    int highestStagedNumber();
 };
 
 #endif // TRACKERITEMSMODEL_H
