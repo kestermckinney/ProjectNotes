@@ -77,6 +77,7 @@ private slots:
     void importRoundTripReproducesExport();
     void importIsIdempotent();
     void deleteRowCascadesToOwnedChildren();
+    void importEscapesRecordIds();
     void batchedExportQueryCount();
     void batchCommitAndRollback();
 
@@ -251,6 +252,43 @@ void RecordTreeTest::deleteRowCascadesToOwnedChildren()
     QCOMPARE(m_dbo.execute(QStringLiteral("select deleted from item_tracker where id='item-1'")), QStringLiteral("1"));
     QCOMPARE(m_dbo.execute(QStringLiteral("select count(*) from item_tracker_updates where item_id='item-1' and deleted=1")), QStringLiteral("2"));
     QCOMPARE(m_dbo.execute(QStringLiteral("select coalesce(deleted,0) from people where id='person-jim'")), QStringLiteral("0"));
+}
+
+void RecordTreeTest::importEscapesRecordIds()
+{
+    if (qEnvironmentVariableIsSet("PN_RECORDTREE_WRITE_GOLDEN"))
+        QSKIP("writing golden files");
+
+    // Its own database, so the other tests' exports are not affected.
+    const QString path = freshDatabase(QStringLiteral("recordids.db"));
+    DatabaseObjects dbo(nullptr);
+    QVERIFY(dbo.openDatabase(path, QStringLiteral("recordtree-ids"), false));
+
+    auto import = [&dbo](const QString &id, const QString &name, bool isDelete = false) {
+        RecordRow row;
+        row.deleted = isDelete;
+        row.columns = {{QStringLiteral("id"), id, {}}, {QStringLiteral("client_name"), name, {}}};
+        RecordTree tree;
+        tree.tables = {RecordTable{QStringLiteral("clients"), {}, {row}}};
+        QList<RecordImportOutcome> outcomes;
+        dbo.importRecordTree(tree, &outcomes);
+        return outcomes.isEmpty() ? -1 : int(outcomes.first().kind);
+    };
+    QCOMPARE(import(QStringLiteral("plain"), QStringLiteral("Bystander")), int(RecordImportOutcome::Inserted));
+
+    // An id with a quote is inserted, updated and deleted like any other. The
+    // second one would match every company if it were read as SQL.
+    for (const QString &id : {QStringLiteral("o'neil"), QStringLiteral("x' OR '1'='1")}) {
+        const QString where = QStringLiteral(" from clients where id='%1'").arg(SqlQueryModel::sqlEscapeLiteral(id));
+        QCOMPARE(import(id, QStringLiteral("First ") + id), int(RecordImportOutcome::Inserted));
+        QCOMPARE(import(id, QStringLiteral("Second ") + id), int(RecordImportOutcome::Updated));
+        QCOMPARE(dbo.execute(QStringLiteral("select client_name") + where), QStringLiteral("Second ") + id);
+        QCOMPARE(import(id, QStringLiteral("Second ") + id, true), int(RecordImportOutcome::Deleted));
+        QCOMPARE(dbo.execute(QStringLiteral("select deleted") + where), QStringLiteral("1"));
+        QCOMPARE(import(id, QStringLiteral("Third ") + id), int(RecordImportOutcome::SkippedPreviouslyDeleted));
+    }
+    QCOMPARE(dbo.execute(QStringLiteral("select client_name from clients where id='plain' and deleted=0")), QStringLiteral("Bystander"));
+    dbo.closeDatabase();
 }
 
 void RecordTreeTest::batchedExportQueryCount()
