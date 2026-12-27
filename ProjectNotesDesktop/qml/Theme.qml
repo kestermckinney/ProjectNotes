@@ -6,7 +6,7 @@ import QtQuick
 import ProjectNotesDesktop
 
 // Central design system — ported from the "ProjectNotes UI Mockup" tokens.
-// Warm off-white light theme / neutral dark theme with a navy accent.
+// Backgrounds follow the operating system's window color; navy accent.
 QtObject {
     id: theme
 
@@ -58,16 +58,39 @@ QtObject {
     readonly property string iconFont: _iconFontLoader.name
 
     // ── Surfaces ──────────────────────────────────────────────────────────────
-    readonly property color bg:        dark ? "#1E1D1B" : "#F3F1EA"
-    readonly property color surface:   dark ? "#262523" : "#FBFAF6"
-    readonly property color surface2:  dark ? "#302E2B" : "#ECE9E0"
-    readonly property color raise:     dark ? "#2C2A27" : "#FFFFFF"
-    readonly property color rail:      dark ? "#191817" : "#E7E3D9"
-    readonly property color sidebar:   dark ? "#222120" : "#EFEDE4"
+    // bg is the operating system's own window color for the mode being shown,
+    // and the other surfaces are small steps lighter or darker than it.
+    readonly property SystemPalette _osPalette: SystemPalette { colorGroup: SystemPalette.Active }
+
+    // Choosing Light or Dark asks Qt for that color scheme, so the palette (and
+    // the native title bar) switch with it; Unknown goes back to the system's.
+    readonly property int _requestedScheme: mode === "dark" ? Qt.Dark
+                                          : mode === "light" ? Qt.Light : Qt.Unknown
+    on_RequestedSchemeChanged: Qt.styleHints.colorScheme = _requestedScheme
+
+    // Some Linux desktops cannot switch schemes on request and keep reporting
+    // the other mode's palette. Use a neutral color there, so text stays legible.
+    readonly property bool _osPaletteMatches: (_osPalette.window.hslLightness < 0.5) === dark
+
+    function _mix(from, to, amount) {
+        return Qt.rgba(from.r + (to.r - from.r) * amount,
+                       from.g + (to.g - from.g) * amount,
+                       from.b + (to.b - from.b) * amount, 1)
+    }
+    function _lighter(amount) { return _mix(bg, Qt.rgba(1,1,1,1), amount) }
+    function _darker(amount)  { return _mix(bg, Qt.rgba(0,0,0,1), amount) }
+
+    readonly property color bg: _osPaletteMatches ? _osPalette.window
+                                                  : (dark ? "#1E1E1E" : "#F3F3F3")
+    readonly property color surface:   dark ? _lighter(0.035) : _lighter(0.6)
+    readonly property color surface2:  dark ? _lighter(0.08)  : _darker(0.05)
+    readonly property color raise:     dark ? _lighter(0.06)  : "#FFFFFF"
+    readonly property color rail:      dark ? _darker(0.18)   : _darker(0.06)
+    readonly property color sidebar:   dark ? _lighter(0.02)  : _darker(0.025)
 
     // ── Borders ───────────────────────────────────────────────────────────────
-    readonly property color border:     dark ? Qt.rgba(1,1,1,0.08) : "#E0DBCE"
-    readonly property color borderSoft:  dark ? Qt.rgba(1,1,1,0.05) : "#EAE6DA"
+    readonly property color border:     dark ? Qt.rgba(1,1,1,0.08) : _darker(0.12)
+    readonly property color borderSoft:  dark ? Qt.rgba(1,1,1,0.05) : _darker(0.08)
 
     // ── Text ──────────────────────────────────────────────────────────────────
     readonly property color text:   dark ? "#ECEAE3" : "#292722"
