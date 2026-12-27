@@ -41,6 +41,8 @@ set(CORE_SOURCES
     ../databaseupgrade_v6_2_0.cpp ../databaseupgrade_v6_2_0.h
     ../databaseupgrade_v6_4_0.cpp ../databaseupgrade_v6_4_0.h
     ../databaseupgrade_v6_5_0.cpp ../databaseupgrade_v6_5_0.h
+    ../databaseupgrade_v6_6_0.cpp ../databaseupgrade_v6_6_0.h
+    ../recorddefaults.cpp   ../recorddefaults.h
     ../officedeeplink.cpp   ../officedeeplink.h
     ../personvcard.cpp      ../personvcard.h
 

@@ -11,6 +11,7 @@
 #include <QtTest/QtTest>
 #include <QFile>
 #include <QJsonArray>
+#include <QLocalSocket>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlApplicationEngine>
@@ -2315,6 +2316,175 @@ private slots:
     {
         delete engine;   // tear the window down before the app object goes away
         engine = nullptr;
+    }
+
+    // The local API in the real UI: the Preferences option and its confirmation,
+    // then another program changing the record that is open on screen.
+    void test_09f_localApi()
+    {
+        clearWarnings();
+        auto* window = qobject_cast<QQuickWindow*>(root);
+        QVERIFY(window);
+        window->show();
+        const QString endpoint = DesktopAppController::dataLocation() + QStringLiteral("/api-endpoint.json");
+        // A run that stopped early leaves the option on: macOS keeps settings
+        // outside the test folder. Forget it, so the default is what is tested.
+        c->setApiEnabled(false);
+        QSettings(DesktopAppController::localSettingsOrganization(), QStringLiteral("AppSettings")).remove(QStringLiteral("Api/Enabled"));
+        QVERIFY(!c->apiEnabled());   // off until the user turns it on
+        QVERIFY(!QFile::exists(endpoint));
+
+        nav("selectSection", "settings");
+        auto* settings = findVisualChild(window->contentItem(), QStringLiteral("settingsPage"));
+        QVERIFY(settings);
+        QVariant selected;
+        QVERIFY(QMetaObject::invokeMethod(settings, "selectTab", Q_RETURN_ARG(QVariant, selected), Q_ARG(QVariant, 0)));
+        QObject* box = root->findChild<QObject*>(QStringLiteral("apiEnabledBox"));
+        QObject* confirm = root->findChild<QObject*>(QStringLiteral("apiConfirm"));
+        QVERIFY(box && confirm);
+        QVERIFY(QMetaObject::invokeMethod(box, "click"));
+        QTRY_VERIFY(confirm->property("visible").toBool());
+        QVERIFY(!c->apiEnabled());                       // asks first
+        QVERIFY(!box->property("checked").toBool());
+        QVERIFY(QMetaObject::invokeMethod(confirm, "close"));
+        QTRY_VERIFY(!confirm->property("visible").toBool());
+        QVERIFY(!c->apiEnabled());
+        QVERIFY(QMetaObject::invokeMethod(box, "click"));
+        QVERIFY(QMetaObject::invokeMethod(confirm, "confirmed"));
+        QVERIFY(QMetaObject::invokeMethod(confirm, "close"));
+        QVERIFY(c->apiEnabled());
+        QVERIFY2(c->apiError().isEmpty(), qPrintable(c->apiError()));
+        QTRY_VERIFY(box->property("checked").toBool());
+        QVERIFY(QFile::exists(endpoint));
+
+        // Neither Export Settings nor Import Settings carries it.
+        QTemporaryDir dir;
+        const QUrl backup = QUrl::fromLocalFile(dir.filePath(QStringLiteral("settings.json")));
+        QCOMPARE(PluginUiController::instance()->exportAllSettings(backup), QString());
+        QFile exported(backup.toLocalFile());
+        QVERIFY(exported.open(QIODevice::ReadOnly));
+        QVERIFY(!exported.readAll().contains("Api/Enabled"));
+
+        QFile file(endpoint);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QLocalSocket socket;
+        socket.connectToServer(QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("socket")).toString());
+        QVERIFY(socket.waitForConnected(2000));
+        QByteArray buffer;
+        auto call = [&](const QString& method, const QJsonObject& params) {
+            socket.write(QJsonDocument(QJsonObject{{"jsonrpc", "2.0"}, {"id", 1}, {"method", method}, {"params", params}})
+                             .toJson(QJsonDocument::Compact) + '\n');
+            socket.flush();
+            if (!QTest::qWaitFor([&] { buffer += socket.readAll(); return buffer.contains('\n'); }, 5000))
+                return QJsonObject();
+            const QJsonObject reply = QJsonDocument::fromJson(buffer.left(buffer.indexOf('\n'))).object();
+            buffer.clear();
+            QTest::qWait(60);
+            return reply;
+        };
+        auto result = [&](const QString& method, const QJsonObject& params) {
+            const QJsonObject reply = call(method, params);
+            if (!reply.contains("result")) qWarning() << method << reply;
+            return reply.value("result").toObject();
+        };
+        QVERIFY(!result("api.hello", {{"client", "ui test"}, {"apiVersion", 1}}).isEmpty());
+
+        auto* stack = findVisualChild(window->contentItem(), QStringLiteral("contentStack"));
+        auto currentPage = [stack] {
+            QTest::qWaitFor([stack] { return !stack->property("busy").toBool(); }, 2000);
+            return qvariant_cast<QQuickItem*>(stack->property("currentItem"));
+        };
+        auto editorText = [&] {
+            for (QObject* child : currentPage()->findChildren<QObject*>())
+                if (QByteArray(child->metaObject()->className()).startsWith("RichTextEditor"))
+                    return qvariant_cast<QObject*>(child->property("editor"))->property("text").toString();
+            return QString();
+        };
+
+        // A note that is open, with a title still being typed.
+        const QString pid = projectWithNote();
+        const QJsonObject created = result("notes.create", {{"project", pid}, {"title", "Api note"}, {"date", "2001-02-03"}, {"body", "Before"}})
+                                        .value("note").toObject();
+        const QString noteId = created.value("id").toString();
+        nav("selectSection", "projects");
+        nav("openProject", pid);
+        c->setProjectFilter(pid);
+        QVERIFY(c->projectNoteRowForId(noteId) >= 0);   // the open list has it
+        nav("openNote", c->projectNoteRowForId(noteId), noteId, pid);
+        auto* title = findVisualChild(currentPage(), QStringLiteral("TitleInput"));
+        QVERIFY(title);
+        title->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_End);
+        QTest::keyClick(window, Qt::Key_X);
+        // The typed letter is saved first, so the client's copy is out of date
+        // and nothing is overwritten on either side.
+        const QJsonObject stale = call("notes.append", {{"id", noteId}, {"revision", created.value("revision")}, {"body", "After"}});
+        const QJsonObject data = stale.value("error").toObject().value("data").toObject();
+        QCOMPARE(data.value("code").toString(), QStringLiteral("conflict"));
+        QCOMPARE(data.value("current").toObject().value("title").toString(), QStringLiteral("Api notex"));
+        const QJsonObject appended = result("notes.append", {{"id", noteId}, {"revision", data.value("current").toObject().value("revision")}, {"body", "After"}});
+        QVERIFY(!appended.isEmpty());
+        QTRY_VERIFY(editorText().contains("After"));      // the page shows it
+        QVERIFY(editorText().contains("Before"));
+
+        // A newer note moves this one down the list; the page follows it.
+        const QString newer = result("notes.create", {{"project", pid}, {"title", "Newer"}, {"date", "2090-01-01"}}).value("note").toObject().value("id").toString();
+        QCOMPARE(currentPage()->property("noteRow").toInt(), c->projectNoteRowForId(noteId));
+        title = findVisualChild(currentPage(), QStringLiteral("TitleInput"));
+        title->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_End);
+        QTest::keyClick(window, Qt::Key_Y);
+        nav("goBack");
+        const QJsonObject after = result("notes.get", {{"id", noteId}}).value("note").toObject();
+        QCOMPARE(after.value("title").toString(), QStringLiteral("Api notexy"));
+        QVERIFY(after.value("body").toString().contains("After"));
+        QCOMPARE(result("notes.get", {{"id", newer}}).value("note").toObject().value("title").toString(), QStringLiteral("Newer"));
+
+        // Deleting the record on screen leaves its page; restoring brings it back to the list.
+        nav("openNote", c->projectNoteRowForId(noteId), noteId, pid);
+        QCOMPARE(currentPage()->property("noteId").toString(), noteId);
+        QJsonObject removal {{"entity", "project_notes"}, {"id", noteId}, {"revision", after.value("revision")}};
+        QJsonObject reply = call("records.delete", removal);
+        if (reply.contains("error")) {   // it has an attendee when a project manager is set
+            const QJsonObject ask = reply.value("error").toObject().value("data").toObject();
+            QCOMPARE(ask.value("code").toString(), QStringLiteral("confirmation-required"));
+            removal.insert("expected_count", ask.value("expected_count"));
+            reply = call("records.delete", removal);
+        }
+        const QString deletion = reply.value("result").toObject().value("deletion_id").toString();
+        QVERIFY(!deletion.isEmpty());
+        QVERIFY(currentPage()->property("noteId").toString() != noteId);
+        QCOMPARE(c->projectNoteRowForId(noteId), -1);
+        QVERIFY(!result("records.restore", {{"deletion_id", deletion}}).isEmpty());
+        QVERIFY(c->projectNoteRowForId(noteId) >= 0);
+
+        // An open item shows an outside change.
+        nav("selectSection", "projects");
+        const QJsonObject item = result("items.create", {{"project", pid}, {"name", "Api item"}}).value("item").toObject();
+        nav("openItem", item.value("id").toString());
+        QVERIFY(!result("items.update", {{"id", item.value("id")}, {"revision", item.value("revision")},
+                                         {"changes", QJsonObject{{"name", "Api item 2"}}}}).isEmpty());
+        QTRY_COMPARE(findVisualChild(currentPage(), QStringLiteral("Item NameInput"))
+                         ? findVisualChild(currentPage(), QStringLiteral("Item NameInput"))->property("text").toString()
+                         : c->getTrackerItemDetailData(0).value("item_name").toString(),
+                     QStringLiteral("Api item 2"));
+
+        // A contact page.
+        const QJsonObject contact = result("contacts.create", {{"name", "Api Contact"}}).value("contact").toObject();
+        const QString contactId = contact.value("id").toString();
+        QVERIFY(c->contactsRowForId(contactId) >= 0);
+        nav("openContact", c->contactsRowForId(contactId), contactId);
+        QVERIFY(!result("contacts.update", {{"id", contactId}, {"revision", contact.value("revision")},
+                                            {"changes", QJsonObject{{"role", "Tester"}}}}).isEmpty());
+        QCOMPARE(c->getContactData(c->contactsRowForId(contactId)).value("role").toString(), QStringLiteral("Tester"));
+
+        // Turning it off again ends the connection at once.
+        nav("selectSection", "settings");
+        QVERIFY(QMetaObject::invokeMethod(box, "click"));
+        QVERIFY(!c->apiEnabled());
+        QTRY_COMPARE(socket.state(), QLocalSocket::UnconnectedState);
+        QVERIFY(!QFile::exists(endpoint));
+        assertClean("the local API");
     }
 
     // A JavaScript plugin end to end in the real UI: installing into the user

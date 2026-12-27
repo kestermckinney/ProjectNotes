@@ -131,6 +131,19 @@
       ]
     },
     {
+      "title": "Local API",
+      "items": [
+        {
+          "title": "Local API",
+          "path": "InterfaceOverview/LocalApi.md"
+        },
+        {
+          "title": "Local API Reference",
+          "path": "InterfaceOverview/LocalApiReference.md"
+        }
+      ]
+    },
+    {
       "title": "Email, Meetings & Reporting",
       "items": [
         {

@@ -178,6 +178,26 @@ Item {
                     checked: DesktopAppController.automaticUpdateChecks
                     onToggledValue: (v) => DesktopAppController.automaticUpdateChecks = v
                 }
+                SettingsCheck {
+                    objectName: "apiEnabled"
+                    visible: DesktopAppController.apiSupported
+                    label: qsTr("Enable the API")
+                    checked: DesktopAppController.apiEnabled
+                    // Turning it on waits for the dialog; until then the row
+                    // goes back to showing it off.
+                    onToggledValue: (v) => v ? apiConfirm.open() : DesktopAppController.apiEnabled = false
+                }
+                Text {
+                    objectName: "apiHint"
+                    visible: DesktopAppController.apiSupported
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 24
+                    text: DesktopAppController.apiError !== "" ? DesktopAppController.apiError
+                          : qsTr("Lets programs on this computer, such as AI assistants, read and change your Project Notes data.")
+                    color: DesktopAppController.apiError !== "" ? Theme.red : Theme.text2
+                    font.pixelSize: Theme.fontSm
+                    wrapMode: Text.WordWrap
+                }
                 GridLayout {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
@@ -1440,6 +1460,20 @@ Item {
     }
 
     // Inline labeled checkbox row for settings
+    ThemedMessageDialog {
+        id: apiConfirm
+        objectName: "apiConfirm"
+        title: qsTr("Enable the API?")
+        iconName: "api"
+        iconColor: Theme.accent
+        confirmText: qsTr("Enable")
+        preferredWidth: 460
+        message: qsTr("Programs you connect can read all your projects, notes, contacts, internal items and budget figures. "
+                      + "They can also add, change and delete records.\n\n"
+                      + "An AI assistant sends what it reads to the company that provides it.")
+        onConfirmed: DesktopAppController.apiEnabled = true
+    }
+
     component SettingsCheck: RowLayout {
         id: chk
         property string label: ""

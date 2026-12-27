@@ -55,6 +55,8 @@ qt_add_executable(ProjectNotes
     PluginUiController.cpp   PluginUiController.h
     DesktopPluginServices.cpp DesktopPluginServices.h
     DesktopAppControllerPlugins.cpp
+    # The local API for other programs (docs/ApiDesign.md).
+    DesktopAppControllerApi.cpp
     # Shared rich-text bridge — reused verbatim from the mobile app.
     ../ProjectNotesMobile/TextFormatter.cpp ../ProjectNotesMobile/TextFormatter.h
     # Backs the plugin secret API.
@@ -210,6 +212,7 @@ target_link_libraries(ProjectNotes PRIVATE
     ProjectNotesMeetings
     ProjectNotesContacts
     ProjectNotesPlugins
+    ProjectNotesApi
 )
 
 # Mac App Store flavor: sandbox bookmarks and the gates in main.cpp,

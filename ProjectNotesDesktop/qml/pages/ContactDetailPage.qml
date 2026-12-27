@@ -44,6 +44,14 @@ Item {
         page._changed = false
     }
 
+    // Records another program changed through the API ({id: "changed"/"deleted"}).
+    // Rows can move when contacts are added or removed, so find this one again.
+    function _recordsChanged(records) {
+        page.contactRow = DesktopAppController.contactsRowForId(page.contactId)
+        if (page.contactRow >= 0 && records[page.contactId] === "changed" && !page._changed)
+            _reload()
+    }
+
     function _saveNow() {
         if (!page._changed) return true
         var ok = DesktopAppController.saveContact(page.contactRow, nameField.text, emailField.text,

@@ -3,6 +3,7 @@
 
 #include "notesactionitemsmodel.h"
 #include "databaseobjects.h"
+#include "recorddefaults.h"
 
 NotesActionItemsModel::NotesActionItemsModel(DatabaseObjects* dbo): SqlQueryModel(dbo)
 {
@@ -51,32 +52,8 @@ const QModelIndex NotesActionItemsModel::newRecord(const QVariant* fkValue1, con
 {
     QVector<QVariant> qr = emptyrecord();
 
-    // determine the max item_number from the database, then determine the max number from the record cache in case new unsaved records were added
-    QString itemnumber_string = getDBOs()->execute(QString("select max(CAST(item_number as integer)) from item_tracker where project_id = '%1' and deleted = 0").arg(fkValue2->toString()));
-    int itemnumber_int = itemnumber_string.toInt();
-
-    for ( int i = 0; i < rowCount(QModelIndex()); i++ )
-    {
-        int testnumber = data(this->index(i, 1)).toInt();
-        if (testnumber > itemnumber_int)
-            itemnumber_int = testnumber;
-    }
-
-    itemnumber_int++;  // set one above the max
-
-    QVariant curdate = QDateTime::currentDateTime().toSecsSinceEpoch();
-
-    qr[13] = *fkValue1; // note id
-    qr[14] = *fkValue2; // project id
-
-    qr[1] = QString("%1").arg(itemnumber_int, 4, 10, QLatin1Char('0'));  // Need to make a counter that looks good for items
-    qr[2] = "Action";
-    qr[4] = getDBOs()->getProjectManager(); // default identified by to the pm
-    qr[5] = curdate; // default to today
-    qr[8] = "High"; // set a default priority
-    qr[9] = "New"; // set a default status
-    qr[11] = curdate; // date data as entered
-    qr[15] = 0;
+    // fkValue1 is the note, fkValue2 its project
+    applyDefaults(qr, RecordDefaults::trackerItem(getDBOs(), fkValue2->toString(), fkValue1->toString(), highestStagedNumber()));
 
     return addRecord(qr);
 }
@@ -147,19 +124,15 @@ void NotesActionItemsModel::prepareCopiedRecord(QVector<QVariant>& newrecord, co
 
 QVariant NotesActionItemsModel::getNextItemNumber(const QVariant& projectId)
 {
-    // determine the max item_number from the database, then determine the max number from the record cache in case new unsaved records were added
-    QString itemnumber_string = getDBOs()->execute(QString("select max(CAST(item_number as integer)) from item_tracker where project_id = '%1' and deleted = 0").arg(projectId.toString()));
-    int itemnumber_int = itemnumber_string.toInt();
+    return RecordDefaults::nextItemNumber(getDBOs(), projectId.toString(), highestStagedNumber());
+}
 
+// New unsaved records count too, so two of them never get the same number.
+int NotesActionItemsModel::highestStagedNumber()
+{
+    int highest = 0;
     for ( int i = 0; i < rowCount(QModelIndex()); i++ )
-    {
-        int testnumber = data(this->index(i, 1)).toInt();
-        if (testnumber > itemnumber_int)
-            itemnumber_int = testnumber;
-    }
-
-    itemnumber_int++;  // set one above the max
-
-    return QVariant(QString("%1").arg(itemnumber_int, 4, 10, QLatin1Char('0')));
+        highest = qMax(highest, data(this->index(i, 1)).toInt());
+    return highest;
 }
 

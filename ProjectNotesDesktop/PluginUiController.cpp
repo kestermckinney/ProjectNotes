@@ -71,7 +71,8 @@ const QString kAllSettingsFormat = QStringLiteral("projectnotes-settings");
 // Application settings a full settings backup leaves out: secrets, window and
 // sidebar layout that belongs to this screen, one-time migration flags, and
 // state tied to this computer's sign-ins. Sync stays off until the password
-// and encryption phrase are entered again.
+// and encryption phrase are entered again, and the API until the user turns it
+// on here.
 bool isPortableAppSettingKey(const QString& key)
 {
     const QString name = key.section(QLatin1Char('/'), -1);
@@ -85,7 +86,7 @@ bool isPortableAppSettingKey(const QString& key)
         QStringLiteral("Width"), QStringLiteral("Height"), QStringLiteral("X"), QStringLiteral("Y"),
         QStringLiteral("Maximized"), QStringLiteral("UserPluginsMoved"), QStringLiteral("PythonPluginsNoticeShown"),
         QStringLiteral("FileFinder/migrationComplete"), QStringLiteral("FileFinder/graphFolderState"),
-        QStringLiteral("Sync/Enabled")};
+        QStringLiteral("Sync/Enabled"), QStringLiteral("Api/Enabled")};
     return !machineKeys.contains(key);
 }
 

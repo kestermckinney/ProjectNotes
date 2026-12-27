@@ -1,6 +1,7 @@
 // Copyright (C) 2022, 2023, 2024, 2025, 2026 Paul McKinney
 #include "trackeritemsmodel.h"
 #include "databaseobjects.h"
+#include "recorddefaults.h"
 
 #include "QLogger.h"
 #include "QLoggerWriter.h"
@@ -97,43 +98,24 @@ TrackerItemsModel::TrackerItemsModel(DatabaseObjects* dbo): SqlQueryModel(dbo)
 
 QVariant TrackerItemsModel::getNextItemNumber(const QVariant& projectId)
 {
-    // determine the max item_number from the database, then determine the max number from the record cache in case new unsaved records were added
-    QString itemnumber_string = getDBOs()->execute(QString("select max(CAST(item_number as integer)) from item_tracker where project_id = '%1' and deleted = 0").arg(projectId.toString()));
-    int itemnumber_int = itemnumber_string.toInt();
+    return RecordDefaults::nextItemNumber(getDBOs(), projectId.toString(), highestStagedNumber());
+}
 
+// New unsaved records count too, so two of them never get the same number.
+int TrackerItemsModel::highestStagedNumber()
+{
+    int highest = 0;
     for ( int i = 0; i < rowCount(QModelIndex()); i++ )
-    {
-        int testnumber = data(this->index(i, 1)).toInt();
-        if (testnumber > itemnumber_int)
-            itemnumber_int = testnumber;
-    }
-
-    itemnumber_int++;  // set one above the max
-
-    return QVariant(QString("%1").arg(itemnumber_int, 4, 10, QLatin1Char('0')));
+        highest = qMax(highest, data(this->index(i, 1)).toInt());
+    return highest;
 }
 
 const QModelIndex TrackerItemsModel::newRecord(const QVariant* fkValue1, const QVariant* fkValue2)
 {
     Q_UNUSED(fkValue2);
 
-    //qDebug() << "Adding new tracker item with fk1: " << fkValue1->toString() << " and fk2: " << fkValue2;
-
     QVector<QVariant> qr = emptyrecord();
-    QVariant next_item_number = getNextItemNumber(*fkValue1);
-    QVariant curdate = QDateTime::currentDateTime().toSecsSinceEpoch();
-
-    //qDebug() << "Using project manager id: " << m_dbo->getProjectManager();
-
-    qr[getColumnNumber("project_id")] = *fkValue1;
-    qr[1] = next_item_number;  // Need to make a counter that looks good for items
-    qr[2] = "Tracker";
-    qr[4] = getDBOs()->getProjectManager(); // default identified by to the pm
-    qr[5] = curdate; // date identified
-    qr[8] = "High"; // set a default priority
-    qr[9] = "New"; // set a default status
-    qr[11] = curdate; // date data as updated
-    qr[15] = 0;
+    applyDefaults(qr, RecordDefaults::trackerItem(getDBOs(), fkValue1->toString(), {}, highestStagedNumber()));
 
     return addRecord(qr);
 }

@@ -41,6 +41,7 @@ class SqliteSyncPro;
 class SyncIdleMonitor;
 struct SyncResult;
 class DesktopPluginServices;
+namespace PN::Api { class ApiServer; }
 namespace PN::Plugins { class PluginRegistry; struct PluginManifest; struct PluginError; }
 class FileFinderService;
 class Office365SettingsModel;
@@ -88,6 +89,9 @@ class DesktopAppController : public QObject
 
     Q_PROPERTY(bool viewReportAfterSave READ viewReportAfterSave WRITE setViewReportAfterSave NOTIFY viewReportAfterSaveChanged)
     Q_PROPERTY(bool automaticUpdateChecks READ automaticUpdateChecks WRITE setAutomaticUpdateChecks NOTIFY automaticUpdateChecksChanged)
+    Q_PROPERTY(bool apiSupported READ apiSupported CONSTANT)
+    Q_PROPERTY(bool apiEnabled READ apiEnabled WRITE setApiEnabled NOTIFY apiStateChanged)
+    Q_PROPERTY(QString apiError READ apiError NOTIFY apiStateChanged)
 
     Q_PROPERTY(QAbstractItemModel* projectsListModel     READ projectsListModel     NOTIFY databaseReady)
     Q_PROPERTY(QAbstractItemModel* projectNotesModel     READ projectNotesModel     NOTIFY databaseReady)
@@ -359,6 +363,13 @@ public:
     // Updates works either way. Stored per machine; defaults to on.
     bool automaticUpdateChecks() const;
     void setAutomaticUpdateChecks(bool enabled);
+    // The local API other programs on this computer can use. Off by default and
+    // stored per machine. The Mac App Store build does not offer it.
+    static bool apiSupported();
+    bool apiEnabled() const;
+    void setApiEnabled(bool enabled);
+    // Why the API is not running although it is enabled, or empty.
+    QString apiError() const { return m_apiError; }
     Q_INVOKABLE QString managingCompanyId() const;
     Q_INVOKABLE void    setManagingCompanyId(const QString& companyId);
     Q_INVOKABLE QString projectManagerId() const;
@@ -579,6 +590,8 @@ public:
 
     // ── Row / id lookup helpers ──────────────────────────────────────────────
     Q_INVOKABLE QString projectIdAtRow(int row) const;
+    // Row of a note in the notes list of the project on screen, or -1.
+    Q_INVOKABLE int     projectNoteRowForId(const QString& noteId) const;
     Q_INVOKABLE int     projectRowForId(const QString& projectId) const;
     Q_INVOKABLE QString projectNumberForId(const QString& projectId) const;
     Q_INVOKABLE QString projectNameForId(const QString& projectId) const;
@@ -966,6 +979,12 @@ signals:
                                  const QString& fkId, const QString& dataKey);
     void viewReportAfterSaveChanged();
     void automaticUpdateChecksChanged();
+    void apiStateChanged();
+    // An API client is about to change this record (published entity name). The
+    // page showing it saves what the user has typed.
+    void apiWriteStarting(const QString& entity, const QString& id);
+    // An API client wrote these records: {id: "changed" or "deleted"}.
+    void apiRecordsChanged(const QVariantMap& records);
     void reviewAudiencePresetChanged();
     void emailSettingsChanged();
     void meetingReviewChanged();
@@ -1232,6 +1251,11 @@ private:
     static bool    s_testSupabase;
     static bool    s_updateChecksEnabled;
     static SyncSecretStore s_syncSecretStore;
+
+    // ── Local API ────────────────────────────────────────────────────────────
+    PN::Api::ApiServer* m_apiServer = nullptr;
+    QString m_apiError;
+    void applyApiSetting();
 
     // ── Plugins ──────────────────────────────────────────────────────────────
     // JavaScript (QJSEngine) plugins; see docs/QJSEnginePluginsPlan.md.

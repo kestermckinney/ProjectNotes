@@ -4,6 +4,7 @@
 #include "modelviewstate.h"
 #include "legacywidgetsettings.h"
 #include "DesktopAppController.h"
+#include "ProjectNotesApi/ApiServer.h"
 
 #include "databaseobjects.h"
 #include "vcardparser.h"
@@ -356,6 +357,9 @@ QString DesktopAppController::dataLocation()
 
 DesktopAppController::~DesktopAppController()
 {
+    // Finishes a call in progress and closes the API's database connection.
+    delete m_apiServer;
+    m_apiServer = nullptr;
     m_contactSyncSettingsModel.reset();
     cleanupTransientCache();
 
@@ -590,6 +594,9 @@ bool DesktopAppController::openOrCreateDatabase()
     // Start the plugins now that the database is open (some query it as they
     // register their menus).
     ensureJsPlugins();
+
+    applyApiSetting();
+    emit apiStateChanged();
 
     // Auto-start cloud sync if the user has it enabled (same as the Widgets app).
     // Deferred so the UI is up first; the heavy bootstrap runs on the sync thread.

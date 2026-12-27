@@ -1,6 +1,7 @@
 // Copyright (C) 2021, 2022, 2023, 2024, 2025, 2026 Paul McKinney
 #include "trackeritemcommentsmodel.h"
 #include "databaseobjects.h"
+#include "recorddefaults.h"
 #include <QDateTime>
 #include "QLogger.h"
 #include "QLoggerWriter.h"
@@ -38,12 +39,7 @@ const QModelIndex TrackerItemCommentsModel::newRecord(const QVariant* fkValue1, 
     Q_UNUSED(fkValue2);
 
     QVector<QVariant> qr = emptyrecord();
-
-    QVariant curdate = QDateTime::currentSecsSinceEpoch();
-
-    qr[1] = *fkValue1;
-    qr[2] = curdate; // default to today
-    qr[4] = getDBOs()->getProjectManager(); // default updated by to the pm
+    applyDefaults(qr, RecordDefaults::itemComment(getDBOs(), fkValue1->toString()));
 
     return addRecord(qr);
 }

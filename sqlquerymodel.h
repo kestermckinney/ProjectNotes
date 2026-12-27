@@ -139,6 +139,11 @@ public:
     // True if the record is referenced by any DBNotExportable related table
     // (an external reference that must block deletion), false otherwise.
     bool hasExternalReferences(const QVariant& keyValue);
+    // The records that block deleting this one, as {stored table, count}. A
+    // table appears once per relation (a contact can block through several).
+    QList<QPair<QString, int>> externalReferenceCounts(const QVariant& keyValue);
+    // Sets `record`'s columns from a RecordDefaults map.
+    void applyDefaults(QVector<QVariant>& record, const QVariantMap& defaults);
     void removeCacheRecord(QModelIndex index);
 
     int rowCount(const QModelIndex &parent) const override;

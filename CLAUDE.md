@@ -74,6 +74,14 @@ Key tables: `projects`, `project_notes`, `item_tracker`, `item_tracker_updates`,
 - The application side is `DesktopPluginServices` (dialogs, email, calendar, contacts, Office 365, secrets) and `PluginUiController` + `PluginUiHost.qml` (QML dialogs, schema forms, settings tabs).
 - Bundled plugins live in `plugins/<name>/`; `extras/` holds plugins shipped separately as `.pnplugin` files (`packaging/plugins/build-pnplugin.sh`, or `build-pnplugin.ps1` on Windows). Embedded Python has been removed.
 
+### Local API
+
+`ProjectNotesApi/` lets other programs on the computer use the data (an MCP server in a separate project is the main client). `ApiServer` (GUI thread) speaks JSON-RPC over a user-only `QLocalServer`; `ApiService` (its own thread) runs the methods over the plugin `DataService`, with stricter write rules; `ApiCatalog` defines every method. `DesktopAppControllerApi.cpp` owns the server and the **Enable the API** preference. Design: `docs/ApiDesign.md`.
+
+- After changing a method, run `tst_api` with `PN_API_WRITE_CATALOG=1`, then `docs/api/generate_reference.py`. Tests fail when `docs/api/projectnotes-api-v1.json` or the reference page is out of date.
+- `apiVersion` 1 is a contract with programs outside this repository. Add methods, optional arguments and result fields freely; removing or redefining anything needs a new version.
+- `RecordDefaults` holds the values new records start with, shared by the models' `newRecord()` and the API.
+
 ### QML Context Menus & Navigation
 
 The QML desktop frontend uses `RecordContextMenu` for consistent right-click behavior across all detail pages:

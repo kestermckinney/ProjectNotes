@@ -216,6 +216,15 @@ Item {
             numberField.text = DesktopAppController.nextProjectNumber()
     }
 
+    // Records another program changed through the API ({id: "changed"/"deleted"}).
+    // Rows can move when projects are added or removed, so find this one again.
+    function _recordsChanged(records) {
+        if (page.projectId === "") return
+        page.projectRow = DesktopAppController.projectRowForId(page.projectId)
+        if (page.projectRow >= 0 && records[page.projectId] === "changed" && !page._changed)
+            _reload()
+    }
+
     function _saveNow() {
         // A project the New Project button staged isn't in the database yet: the
         // save below is what creates it, and it can only do that once both

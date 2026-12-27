@@ -10,7 +10,7 @@ If review asks for user plugins to be removed, the build option `PN_APP_STORE_US
 
 **Updates.** The in-app updater is left out; Help > Check for Updates does not appear.
 
-**Other programs.** The App Store build does not start other programs. The Thunderbird integration and the Script Editor command are absent.
+**Other programs.** The App Store build does not start other programs. The Thunderbird integration and the Script Editor command are absent. So is the local API that other builds offer to programs on the same computer.
 
 ## Entitlements
 

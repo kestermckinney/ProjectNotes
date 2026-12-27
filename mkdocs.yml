@@ -36,6 +36,9 @@ nav:
     - 'Error Log': InterfaceOverview/ErrorLog.md
   - 'Cloud Sync':
     - 'Cloud Sync': InterfaceOverview/RemoteHost.md
+  - 'Local API':
+    - 'Local API': InterfaceOverview/LocalApi.md
+    - 'Local API Reference': InterfaceOverview/LocalApiReference.md
   - 'Email, Meetings & Reporting':
     - 'Email and Meeting Setup': InterfaceOverview/EmailAndMeetingSetup.md
     - 'Reports and Email': InterfaceOverview/ReportsAndEmail.md
