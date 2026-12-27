@@ -2382,7 +2382,7 @@ bool SqlQueryModel::importRecordRow(const RecordRow& row, RecordImportOutcome* o
         if (colnum == 0 && !field_value.toString().isEmpty())
         {
             keyvalue = field_value.toString();
-            whereclause = QString(" %1 = '%2'").arg(keyfield, keyvalue);
+            whereclause = QString(" %1 = '%2'").arg(keyfield, sqlEscapeLiteral(keyvalue));
         }
 
         // Skip the primary-key column when its value is blank (nothing to
@@ -2468,7 +2468,7 @@ bool SqlQueryModel::importRecordRow(const RecordRow& row, RecordImportOutcome* o
     // If the record was deleted then we do nothing.  We don't want to add a
     // record back in that we have already deleted.
 
-    QString was_deleted_sql = QString("select %2 from %1 where %2 = '%3' AND deleted = 1").arg(m_tablename, getColumnName(0), keyvalue);
+    QString was_deleted_sql = QString("select %2 from %1 where %2 = '%3' AND deleted = 1").arg(m_tablename, getColumnName(0), sqlEscapeLiteral(keyvalue));
     QString deleted_id_field = getDBOs()->execute(was_deleted_sql);
 
     if (!deleted_id_field.isEmpty())
@@ -2486,7 +2486,7 @@ bool SqlQueryModel::importRecordRow(const RecordRow& row, RecordImportOutcome* o
 
     if (!keyvalue.isNull() && !keyvalue.isEmpty())
     {
-        whereclause = QString("%1 = '%2'").arg(keyfield, keyvalue);
+        whereclause = QString("%1 = '%2'").arg(keyfield, sqlEscapeLiteral(keyvalue));
     }
 
 
@@ -2510,7 +2510,7 @@ bool SqlQueryModel::importRecordRow(const RecordRow& row, RecordImportOutcome* o
     {
         // Record exists — UPDATE or soft-delete, by the specific record id so
         // exactly one row is affected.
-        QString id_whereclause = QString("%1 = '%2'").arg(keyfield, id_field);
+        QString id_whereclause = QString("%1 = '%2'").arg(keyfield, sqlEscapeLiteral(id_field));
         result.key = id_field;
 
         if (isdelete)
@@ -2572,7 +2572,7 @@ bool SqlQueryModel::importRecordRow(const RecordRow& row, RecordImportOutcome* o
 
         id_field = keyvalue;
 
-        insertvalues += QString("'%1'").arg(keyvalue);
+        insertvalues += QString("'%1'").arg(sqlEscapeLiteral(keyvalue));
 
         disp_optype = KeyColumnChange::Insert;
         result.kind = RecordImportOutcome::Inserted;
