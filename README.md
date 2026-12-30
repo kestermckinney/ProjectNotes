@@ -1,6 +1,9 @@
 # ProjectNotes
 
-[![License](https://img.shields.io/badge/License-GPL%203.0-blue?style=for-the-badge)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/kestermckinney/ProjectNotes?style=flat-square)](https://github.com/kestermckinney/ProjectNotes/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/kestermckinney/ProjectNotes/total?style=flat-square)](https://github.com/kestermckinney/ProjectNotes/releases)
+[![License](https://img.shields.io/github/license/kestermckinney/ProjectNotes?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/actions/workflow/status/kestermckinney/ProjectNotes/release.yml?branch=main&style=flat-square&label=Release)](https://github.com/kestermckinney/ProjectNotes/actions/workflows/release.yml)
 
 [Project site](https://kestermckinney.github.io/ProjectNotes/) · [GitHub repository](https://github.com/kestermckinney/ProjectNotes) · [Latest release](https://github.com/kestermckinney/ProjectNotes/releases/latest)
 
